@@ -586,16 +586,24 @@ export default function TeacherMode() {
         <TabsContent value="classifications" className="space-y-6 md:space-y-8 mt-0">
           <div className="grid gap-4 md:gap-6">
             {/* Subjects Management */}
-            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden">
+            <div ref={subjectsRef} className={cn(
+              "bg-card border rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden transition-all duration-500",
+              editingMetadata?.type === 'subjects' ? "border-primary ring-1 ring-primary/20" : "border-white/5"
+            )}>
               <div className="flex items-center justify-between mb-2 md:mb-4 px-1">
-                <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
-                  <BookOpen className="text-primary" size={20} />
-                  إدارة المواد
-                </h3>
+                <div className="flex flex-col">
+                  <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
+                    <BookOpen className="text-primary" size={20} />
+                    إدارة المواد
+                  </h3>
+                  {editingMetadata?.type === 'subjects' && (
+                    <span className="text-[10px] md:text-xs text-primary font-bold animate-pulse">وضع التعديل نشط...</span>
+                  )}
+                </div>
                 {editingMetadata?.type === 'subjects' && (
-                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8 text-xs">
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8 text-xs bg-red-500/5 hover:bg-red-500/10">
                     <X size={14} className="ml-1" />
-                    إلغاء
+                    إلغاء التعديل
                   </Button>
                 )}
               </div>
