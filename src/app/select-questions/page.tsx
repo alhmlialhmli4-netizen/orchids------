@@ -21,6 +21,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+
 interface AcademicLevel {
   id: number;
   name: string;
