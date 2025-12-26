@@ -235,6 +235,22 @@ export default function TeacherMode() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("حجم الصورة يجب أن يكون أقل من 2 ميجابايت");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setImageUrl(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAddOrEditMetadata = async (type: "subjects" | "academic-levels" | "terms") => {
     if (!newItemName) return toast.error("يرجى إدخال الاسم");
     try {
