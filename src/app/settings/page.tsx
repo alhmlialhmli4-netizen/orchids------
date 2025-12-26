@@ -23,47 +23,110 @@ export default function SettingsPage() {
   const [hintsEnabled, setHintsEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [effectsEnabled, setEffectsEnabled] = useState(true);
-  const [playerName, setPlayerName] = useState("أحمد محمد");
+  const [playerName, setPlayerName] = useState("سارة");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setMounted(true);
-    // Load from localStorage
-    const savedDifficulty = localStorage.getItem("quiz_difficulty");
-    if (savedDifficulty) setDifficulty(savedDifficulty);
+    
+    // Load from Database
+    const loadSettings = async () => {
+      try {
+        const [settingsRes, userRes] = await Promise.all([
+          fetch("/api/settings"),
+          fetch("/api/user")
+        ]);
+        
+        const settings = await settingsRes.json();
+        const user = await userRes.json();
 
-    const savedTime = localStorage.getItem("quiz_time");
-    if (savedTime) setQuestionTime(parseInt(savedTime));
+        if (settings && !settings.error) {
+          setDifficulty(settings.difficulty || "medium");
+          setQuestionTime(settings.questionTime || 30);
+          setVolume([settings.volume || 80]);
+          setAutoAdvance(settings.autoAdvance !== undefined ? settings.autoAdvance : true);
+          setHintsEnabled(settings.hintsEnabled !== undefined ? settings.hintsEnabled : true);
+          setMusicEnabled(settings.musicEnabled !== undefined ? settings.musicEnabled : false);
+          setEffectsEnabled(settings.effectsEnabled !== undefined ? settings.effectsEnabled : true);
+          if (settings.theme) setTheme(settings.theme);
+        }
 
-    const savedVolume = localStorage.getItem("quiz_volume");
-    if (savedVolume) setVolume([parseInt(savedVolume)]);
+        if (user && !user.error) {
+          setPlayerName(user.username || "سارة");
+        }
+      } catch (err) {
+        console.error("Failed to load settings from DB:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    const savedAuto = localStorage.getItem("quiz_auto_advance");
-    if (savedAuto) setAutoAdvance(savedAuto === "true");
+    loadSettings();
+  }, [setTheme]);
 
-    const savedHints = localStorage.getItem("quiz_hints");
-    if (savedHints) setHintsEnabled(savedHints === "true");
+  const saveSettings = async (updates: any) => {
+    try {
+      await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+    } catch (err) {
+      console.error("Failed to save settings:", err);
+    }
+  };
 
-    const savedMusic = localStorage.getItem("quiz_music");
-    if (savedMusic) setMusicEnabled(savedMusic === "true");
+  const savePlayerName = async (name: string) => {
+    try {
+      await fetch("/api/user", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: name }),
+      });
+    } catch (err) {
+      console.error("Failed to save player name:", err);
+    }
+  };
 
-    const savedEffects = localStorage.getItem("quiz_effects");
-    if (savedEffects) setEffectsEnabled(savedEffects === "true");
+  const handleDifficultyChange = (d: string) => {
+    setDifficulty(d);
+    saveSettings({ difficulty: d });
+  };
 
-    const savedName = localStorage.getItem("player_name");
-    if (savedName) setPlayerName(savedName);
-  }, []);
+  const handleTimeChange = (t: number) => {
+    setQuestionTime(t);
+    saveSettings({ questionTime: t });
+  };
 
-  useEffect(() => {
-    if (!mounted) return;
-    localStorage.setItem("quiz_difficulty", difficulty);
-    localStorage.setItem("quiz_time", questionTime.toString());
-    localStorage.setItem("quiz_volume", volume[0].toString());
-    localStorage.setItem("quiz_auto_advance", autoAdvance.toString());
-    localStorage.setItem("quiz_hints", hintsEnabled.toString());
-    localStorage.setItem("quiz_music", musicEnabled.toString());
-    localStorage.setItem("quiz_effects", effectsEnabled.toString());
-    localStorage.setItem("player_name", playerName);
-  }, [difficulty, questionTime, volume, autoAdvance, hintsEnabled, musicEnabled, effectsEnabled, playerName, mounted]);
+  const handleVolumeChange = (v: number[]) => {
+    setVolume(v);
+    saveSettings({ volume: v[0] });
+  };
+
+  const handleAutoAdvanceChange = (checked: boolean) => {
+    setAutoAdvance(checked);
+    saveSettings({ autoAdvance: checked });
+  };
+
+  const handleHintsChange = (checked: boolean) => {
+    setHintsEnabled(checked);
+    saveSettings({ hintsEnabled: checked });
+  };
+
+  const handleMusicChange = (checked: boolean) => {
+    setMusicEnabled(checked);
+    saveSettings({ musicEnabled: checked });
+  };
+
+  const handleEffectsChange = (checked: boolean) => {
+    setEffectsEnabled(checked);
+    saveSettings({ effectsEnabled: checked });
+  };
+
+  const handlePlayerNameChange = (name: string) => {
+    setPlayerName(name);
+    savePlayerName(name);
+  };
 
   const themes = [
     { id: "light", name: "Professional Light", desc: "أبيض ناصع", color: "bg-zinc-50", icon: <Sun size={14} className="text-orange-500" /> },
@@ -73,34 +136,51 @@ export default function SettingsPage() {
     { id: "royal", name: "Royal Purple", desc: "بنفسجي ملكي", color: "bg-[#140b2a]", icon: <Palette size={14} className="text-purple-500" /> },
   ];
 
-  const handleExport = () => {
-    const questions = localStorage.getItem("quiz_questions");
-    if (!questions) {
-      toast.error("لا توجد أسئلة لتصديرها");
-      return;
+  const handleExport = async () => {
+    try {
+      const res = await fetch("/api/questions");
+      const questions = await res.json();
+      
+      if (!questions || questions.length === 0) {
+        toast.error("لا توجد أسئلة لتصديرها");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(questions)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quiz_questions_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("تم تصدير الأسئلة بنجاح");
+    } catch (err) {
+      toast.error("فشل في تصدير الأسئلة");
     }
-    const blob = new Blob([questions], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `quiz_questions_${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success("تم تصدير الأسئلة بنجاح");
   };
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const content = event.target?.result as string;
-        JSON.parse(content); // Validate JSON
-        localStorage.setItem("quiz_questions", content);
+        const questions = JSON.parse(content);
+        
+        if (!Array.isArray(questions)) throw new Error("Format error");
+
+        // Import questions one by one via API
+        for (const q of questions) {
+          await fetch("/api/questions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(q),
+          });
+        }
+        
         toast.success("تم استيراد الأسئلة بنجاح");
       } catch (err) {
         toast.error("ملف غير صالح، يرجى التأكد من صيغة JSON");
@@ -109,7 +189,18 @@ export default function SettingsPage() {
     reader.readAsText(file);
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
+    const defaultSettings = {
+      theme: "dark",
+      difficulty: "medium",
+      questionTime: 30,
+      volume: 80,
+      autoAdvance: true,
+      hintsEnabled: true,
+      musicEnabled: false,
+      effectsEnabled: true,
+    };
+
     setTheme("dark");
     setDifficulty("medium");
     setQuestionTime(30);
@@ -118,11 +209,22 @@ export default function SettingsPage() {
     setHintsEnabled(true);
     setMusicEnabled(false);
     setEffectsEnabled(true);
-    setPlayerName("أحمد محمد");
+    setPlayerName("سارة");
+    
+    await Promise.all([
+      saveSettings(defaultSettings),
+      savePlayerName("سارة")
+    ]);
+
     toast.success("تم إعادة تعيين جميع الإعدادات");
   };
 
-  if (!mounted) return null;
+  if (!mounted || loading) return (
+    <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+      <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      <p className="text-muted-foreground font-bold">جاري تحميل الإعدادات...</p>
+    </div>
+  );
 
   return (
     <div className="space-y-8 py-4 pb-12" dir="rtl">
