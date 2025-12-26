@@ -664,16 +664,24 @@ export default function TeacherMode() {
             </div>
 
             {/* Levels Management */}
-            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden">
+            <div ref={levelsRef} className={cn(
+              "bg-card border rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden transition-all duration-500",
+              editingMetadata?.type === 'academic-levels' ? "border-primary ring-1 ring-primary/20" : "border-white/5"
+            )}>
               <div className="flex items-center justify-between mb-2 md:mb-4 px-1">
-                <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
-                  <GraduationCap className="text-purple-500" size={20} />
-                  إدارة المراحل
-                </h3>
+                <div className="flex flex-col">
+                  <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
+                    <GraduationCap className="text-purple-500" size={20} />
+                    إدارة المراحل
+                  </h3>
+                  {editingMetadata?.type === 'academic-levels' && (
+                    <span className="text-[10px] md:text-xs text-primary font-bold animate-pulse">وضع التعديل نشط...</span>
+                  )}
+                </div>
                 {editingMetadata?.type === 'academic-levels' && (
-                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8 text-xs">
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8 text-xs bg-red-500/5 hover:bg-red-500/10">
                      <X size={14} className="ml-1" />
-                     إلغاء
+                     إلغاء التعديل
                   </Button>
                 )}
               </div>
