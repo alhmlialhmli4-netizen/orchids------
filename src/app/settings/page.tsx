@@ -209,13 +209,14 @@ export default function SettingsPage() {
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-primary/10 to-transparent" />
         
         <div className="relative group mt-4">
-          <div className="w-28 h-28 rounded-full border-4 border-background shadow-2xl overflow-hidden ring-4 ring-primary/20 transition-transform group-hover:scale-105 duration-300">
-            <img 
-              src={user?.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"} 
-              alt="Profile" 
-              className="w-full h-full object-cover"
-            />
-          </div>
+            <div className="w-28 h-28 rounded-full border-4 border-background shadow-2xl overflow-hidden ring-4 ring-primary/20 transition-transform group-hover:scale-105 duration-300">
+              <img 
+                src={user?.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed"} 
+                alt="Profile" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+
           <button 
             onClick={handleAvatarChange}
             className="absolute bottom-0 right-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center border-4 border-background shadow-lg hover:scale-110 active:scale-95 transition-all"
