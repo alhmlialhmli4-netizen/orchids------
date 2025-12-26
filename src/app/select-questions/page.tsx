@@ -192,7 +192,14 @@ export default function SelectQuestions() {
         {/* Start Button */}
         <Button 
           className="w-full h-16 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xl font-bold flex items-center justify-center gap-4 group"
-          onClick={() => router.push('/multiplayer')}
+          onClick={() => {
+            const params = new URLSearchParams({
+              subject: selectedSubject,
+              term: semester,
+              // Add other filters as needed
+            });
+            router.push(`/multiplayer?${params.toString()}`);
+          }}
         >
           <span>بدء التحدي</span>
           <ArrowLeft size={24} className="group-hover:-translate-x-1 transition-transform" />
