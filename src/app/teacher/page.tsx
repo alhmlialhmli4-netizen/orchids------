@@ -85,6 +85,11 @@ export default function TeacherMode() {
   const [newItemIcon, setNewItemIcon] = useState("📚");
   const [editingMetadata, setEditingMetadata] = useState<{ id: number, type: "subjects" | "academic-levels" | "terms" } | null>(null);
 
+  // Refs for scrolling
+  const subjectsRef = useRef<HTMLDivElement>(null);
+  const levelsRef = useRef<HTMLDivElement>(null);
+  const termsRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     fetchAllData();
   }, []);
