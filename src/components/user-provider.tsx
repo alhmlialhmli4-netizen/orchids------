@@ -43,39 +43,41 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshUser = useCallback(async () => {
-    try {
-      const res = await fetch("/api/user");
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        throw new Error("Received non-JSON response from /api/user");
+    const refreshUser = useCallback(async () => {
+      try {
+        const res = await fetch("/api/user", { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          const text = await res.text();
+          console.error("Non-JSON response:", text.substring(0, 100));
+          throw new Error("Received non-JSON response from /api/user");
+        }
+        const data = await res.json();
+        if (data && !data.error) {
+          setUser(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch user:", err instanceof Error ? err.message : err);
       }
-      const data = await res.json();
-      if (data && !data.error) {
-        setUser(data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch user:", err instanceof Error ? err.message : err);
-    }
-  }, []);
+    }, []);
 
-  const refreshSettings = useCallback(async () => {
-    try {
-      const res = await fetch("/api/settings");
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        throw new Error("Received non-JSON response from /api/settings");
+    const refreshSettings = useCallback(async () => {
+      try {
+        const res = await fetch("/api/settings", { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          throw new Error("Received non-JSON response from /api/settings");
+        }
+        const data = await res.json();
+        if (data && !data.error) {
+          setSettings(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch settings:", err instanceof Error ? err.message : err);
       }
-      const data = await res.json();
-      if (data && !data.error) {
-        setSettings(data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch settings:", err instanceof Error ? err.message : err);
-    }
-  }, []);
+    }, []);
 
     useEffect(() => {
       const init = async () => {
