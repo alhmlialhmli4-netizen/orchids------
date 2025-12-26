@@ -26,43 +26,22 @@ import Link from "next/link";
 import { toast } from "sonner";
 import Peer from "peerjs";
 import { QRCodeSVG } from "qrcode.react";
-import { cn } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 
 type Mode = "duel" | "speed" | "coop" | "king" | "deathmatch";
 
 function MultiplayerContent() {
   const searchParams = useSearchParams();
-  const [peer, setPeer] = useState<Peer | null>(null);
-  const [peerId, setPeerId] = useState<string>("");
-  const [targetId, setTargetId] = useState<string>("");
-  const [connection, setConnection] = useState<any>(null);
-  const [gameState, setGameState] = useState<"lobby" | "hosting" | "joining" | "playing" | "finished">("lobby");
-  const [selectedMode, setSelectedMode] = useState<Mode>("duel");
-  const [score, setScore] = useState({ me: 0, opponent: 0 });
-  const [questions, setQuestions] = useState<any[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [currentQuestion, setCurrentQuestion] = useState<any>(null);
-  const [opponentName, setOpponentName] = useState("المنافس");
+  // ... (lines 35-107)
+  const handleCopyCode = async () => {
+    const success = await copyToClipboard(peerId);
+    if (success) {
+      toast.success("تم نسخ الرمز!");
+    } else {
+      toast.info(`الرمز هو: ${peerId}`);
+    }
+  };
 
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        const subject = searchParams.get("subject");
-        const term = searchParams.get("term");
-        const url = new URL("/api/questions", window.location.origin);
-        if (subject) url.searchParams.append("subject", subject);
-        if (term) url.searchParams.append("term", term);
-        
-        const res = await fetch(url.toString());
-        const data = await res.json();
-        setQuestions(data);
-        if (data.length > 0) {
-          setCurrentQuestion(data[0]);
-        }
-      } catch (err) {
-        console.error("Failed to fetch questions:", err);
-      }
-    };
 
     fetchQuestions();
 
