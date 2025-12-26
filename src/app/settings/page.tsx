@@ -197,6 +197,13 @@ export default function SettingsPage() {
         accept=".json"
         onChange={handleImport}
       />
+      <input 
+        type="file" 
+        id="avatar-upload" 
+        className="hidden" 
+        accept="image/*"
+        onChange={handleFileChange}
+      />
       
       <div className="flex flex-col items-center gap-6 py-6 bg-card rounded-[2.5rem] border border-border/50 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-primary/10 to-transparent" />
