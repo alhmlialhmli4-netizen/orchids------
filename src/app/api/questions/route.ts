@@ -18,6 +18,7 @@ export async function GET(request: Request) {
         text: questions.text,
         type: questions.type,
         topic: questions.topic,
+        unit: questions.unit,
         options: questions.options,
         correctAnswer: questions.correctAnswer,
         status: questions.status,
