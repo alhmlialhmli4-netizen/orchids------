@@ -404,6 +404,7 @@ function MultiplayerContent() {
              <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-2xl mb-2 mx-auto">👤</div>
              <p className="text-xs font-bold truncate w-20">أنت</p>
              <p className="text-2xl font-black text-primary">{score.me}</p>
+             {myAnswer && !isRevealed && <Badge variant="secondary" className="mt-1 text-[8px] animate-pulse">تمت الإجابة</Badge>}
           </div>
 
           <div className="flex flex-col items-center gap-2">
@@ -411,9 +412,12 @@ function MultiplayerContent() {
               {modes.find((m: any) => m.id === selectedMode)?.name}
             </Badge>
             <div className="text-3xl font-black italic opacity-20">VS</div>
-            <div className="flex items-center gap-2 text-orange-500 font-bold">
-              <Timer size={18} className="animate-pulse" />
-              <span>{questions.length - currentQuestionIndex} سؤال متبقي</span>
+            <div className={cn(
+              "flex items-center gap-2 font-bold transition-colors",
+              timeLeft <= 3 ? "text-red-500 animate-bounce" : "text-orange-500"
+            )}>
+              <Timer size={18} />
+              <span className="text-xl tabular-nums">{timeLeft}ث</span>
             </div>
           </div>
 
@@ -421,24 +425,62 @@ function MultiplayerContent() {
              <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-2xl mb-2 mx-auto">👽</div>
              <p className="text-xs font-bold truncate w-20">{opponentName}</p>
              <p className="text-2xl font-black text-red-500">{score.opponent}</p>
+             {opponentAnswer && !isRevealed && <Badge variant="secondary" className="mt-1 text-[8px] animate-pulse">تمت الإجابة</Badge>}
           </div>
         </div>
 
-        <div className="bg-card rounded-[2.5rem] p-8 border border-white/5 space-y-8 min-h-[400px] flex flex-col justify-center text-center">
-          <h2 className="text-2xl font-black leading-tight">{currentQuestion?.text || "جاري تحميل السؤال..."}</h2>
+        <div className="bg-card rounded-[2.5rem] p-8 border border-white/5 space-y-8 min-h-[400px] flex flex-col justify-center text-center relative overflow-hidden">
+          {isRevealed && (
+            <div className="absolute top-4 left-0 right-0 flex justify-center">
+               <Badge className="bg-primary text-white px-6 py-2 rounded-full text-lg animate-in fade-in zoom-in">
+                 {myAnswer === currentQuestion?.correctAnswer ? "أحسنت! +10" : "حظاً أوفر"}
+               </Badge>
+            </div>
+          )}
+
+          <h2 className="text-2xl font-black leading-tight mt-4">{currentQuestion?.text || "جاري تحميل السؤال..."}</h2>
           
           <div className="grid gap-4 mt-8">
-            {options.map((option: string, i: number) => (
-              <Button 
-                key={i}
-                onClick={() => handleAnswer(option)} 
-                variant="secondary" 
-                className="h-16 rounded-2xl text-lg font-bold"
-              >
-                {option}
-              </Button>
-            ))}
+            {options.map((option: string, i: number) => {
+              const isCorrect = option === currentQuestion?.correctAnswer;
+              const isSelected = option === myAnswer;
+              const isOpponentSelected = option === opponentAnswer;
+              
+              let variant: "secondary" | "default" | "outline" = "secondary";
+              let className = "h-16 rounded-2xl text-lg font-bold transition-all relative overflow-hidden";
+              
+              if (isRevealed) {
+                if (isCorrect) {
+                  className += " bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600";
+                } else if (isSelected) {
+                  className += " bg-red-500 text-white border-red-500 hover:bg-red-600";
+                }
+              } else if (isSelected) {
+                className += " ring-4 ring-primary bg-primary/10 text-primary";
+              }
+
+              return (
+                <Button 
+                  key={i}
+                  onClick={() => handleAnswer(option)} 
+                  variant={variant} 
+                  disabled={!!myAnswer || isRevealed}
+                  className={className}
+                >
+                  <span className="relative z-10">{option}</span>
+                  {isRevealed && isOpponentSelected && (
+                    <div className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/20 rounded-full p-1">
+                      <span className="text-[10px]">👽</span>
+                    </div>
+                  )}
+                </Button>
+              );
+            })}
           </div>
+
+          {myAnswer && !opponentAnswer && !isRevealed && (
+            <p className="text-sm text-muted-foreground animate-pulse mt-4">بانتظار المنافس للإجابة...</p>
+          )}
         </div>
       </div>
     );
