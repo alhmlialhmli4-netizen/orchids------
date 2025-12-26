@@ -21,13 +21,13 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Settings not found" }, { status: 404 });
     }
 
-    const updatedSettings = await db
+    await db
       .update(appSettings)
       .set(body)
-      .where(eq(appSettings.id, settings[0].id))
-      .returning();
+      .where(eq(appSettings.id, settings[0].id));
 
-    return NextResponse.json(updatedSettings[0]);
+    const updated = await db.select().from(appSettings).where(eq(appSettings.id, settings[0].id)).limit(1);
+    return NextResponse.json(updated[0]);
   } catch (error) {
     return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });
   }
