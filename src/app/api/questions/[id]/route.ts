@@ -18,7 +18,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
+    const { text, subjectId, type, levelId, termId, topic, unit, options, correctAnswer, imageUrl, status } = body;
 
     // Check if it's a system question
     const existing = await db.select().from(questions).where(eq(questions.id, questionId)).limit(1);
@@ -35,8 +35,10 @@ export async function PATCH(
         ...(levelId && { levelId: parseInt(levelId) }),
         ...(termId && { termId: parseInt(termId) }),
         ...(topic && { topic }),
+        ...(unit && { unit }),
         ...(options && { options: JSON.stringify(options) }),
         ...(correctAnswer && { correctAnswer }),
+        ...(imageUrl !== undefined && { imageUrl }),
         ...(status && { status }),
       })
       .where(eq(questions.id, questionId))
