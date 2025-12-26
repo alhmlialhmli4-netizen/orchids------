@@ -189,6 +189,7 @@ export default function TeacherMode() {
     setSelectedCorrect(null);
     setEditingId(null);
     setTopic("");
+    setUnit("");
   };
 
   const handleDeleteQuestion = async (id: number) => {
