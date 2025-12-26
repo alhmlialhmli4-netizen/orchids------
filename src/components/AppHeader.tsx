@@ -103,6 +103,34 @@ export const AppHeader = memo(function AppHeader({ user, loading }: AppHeaderPro
   );
 });
 
+function UnreadBadge() {
+  const [unreadCount, setUnreadCount] = React.useState(0);
+
+  React.useEffect(() => {
+    const checkNotifications = async () => {
+      try {
+        const res = await fetch("/api/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          const unread = data.filter((n: any) => !n.isRead).length;
+          setUnreadCount(unread);
+        }
+      } catch (e) {}
+    };
+    checkNotifications();
+    const interval = setInterval(checkNotifications, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (unreadCount === 0) return null;
+
+  return (
+    <div className="absolute -top-1 -left-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-black text-white border-2 border-background animate-bounce">
+      {unreadCount > 9 ? "+9" : unreadCount}
+    </div>
+  );
+}
+
 function QuickStat({ icon, value, color }: { icon: React.ReactNode; value: number; color: string }) {
   return (
     <div className={cn("flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-white/5 shadow-inner", color)}>
