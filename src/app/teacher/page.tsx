@@ -97,38 +97,18 @@ export default function TeacherMode() {
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const endpoints = [
-        { key: "questions", url: "/api/questions" },
-        { key: "subjects", url: "/api/subjects" },
-        { key: "levels", url: "/api/academic-levels" },
-        { key: "terms", url: "/api/terms" }
-      ];
+      const res = await fetch("/api/teacher/data");
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
 
-      const results = await Promise.all(
-        endpoints.map(async (e) => {
-          try {
-            const res = await fetch(e.url);
-            if (!res.ok) return [];
-            const contentType = res.headers.get("content-type");
-            if (!contentType || !contentType.includes("application/json")) return [];
-            return await res.json();
-          } catch (err) {
-            console.error(`Error fetching ${e.key}:`, err);
-            return [];
-          }
-        })
-      );
+      setQuestions(data.questions || []);
+      setSubjects(data.subjects || []);
+      setLevels(data.levels || []);
+      setTerms(data.terms || []);
 
-      const [qData, sData, lData, tData] = results;
-
-      setQuestions(Array.isArray(qData) ? qData : []);
-      setSubjects(Array.isArray(sData) ? sData : []);
-      setLevels(Array.isArray(lData) ? lData : []);
-      setTerms(Array.isArray(tData) ? tData : []);
-
-      if (sData?.length > 0 && !selectedSubject) setSelectedSubject(sData[0].id.toString());
-      if (lData?.length > 0 && !selectedLevel) setSelectedLevel(lData[0].id.toString());
-      if (tData?.length > 0 && !selectedTerm) setSelectedTerm(tData[0].id.toString());
+      if (data.subjects?.length > 0 && !selectedSubject) setSelectedSubject(data.subjects[0].id.toString());
+      if (data.levels?.length > 0 && !selectedLevel) setSelectedLevel(data.levels[0].id.toString());
+      if (data.terms?.length > 0 && !selectedTerm) setSelectedTerm(data.terms[0].id.toString());
 
     } catch (error) {
       toast.error("فشل في تحميل البيانات");
