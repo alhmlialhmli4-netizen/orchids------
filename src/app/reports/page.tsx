@@ -30,7 +30,7 @@ export default function ReportsPage() {
       });
   }, []);
 
-  const isLoading = userLoading || apiLoading;
+  const isLoading = (userLoading && !user) || (apiLoading && !data);
 
   if (isLoading) {
     return (
