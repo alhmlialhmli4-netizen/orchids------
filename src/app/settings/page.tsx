@@ -327,121 +327,122 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div className="flex gap-2">
                {["easy", "medium", "hard"].map((d) => (
-                 <button
-                   key={d}
-                   onClick={() => setDifficulty(d)}
-                   className={cn(
-                     "px-3 py-1 rounded-lg text-[10px] font-bold border transition-all",
-                     difficulty === d ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
-                   )}
-                 >
-                   {d === "easy" ? "سهل" : d === "medium" ? "متوسط" : "صعب"}
-                 </button>
-               ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold">مستوى الصعوبة</span>
-              <Info size={14} className="text-muted-foreground" />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between py-2">
-            <div className="flex gap-2">
-              {[15, 30, 60].map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setQuestionTime(t)}
-                  className={cn(
-                    "w-10 h-8 rounded-lg text-[10px] font-bold border transition-all",
-                    questionTime === t ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
-                  )}
-                >
-                  {t}ث
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold">وقت السؤال</span>
-              <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-                 <RotateCcw size={16} className="text-primary" />
+                   <button
+                     key={d}
+                     onClick={() => handleDifficultyChange(d)}
+                     className={cn(
+                       "px-3 py-1 rounded-lg text-[10px] font-bold border transition-all",
+                       difficulty === d ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
+                     )}
+                   >
+                     {d === "easy" ? "سهل" : d === "medium" ? "متوسط" : "صعب"}
+                   </button>
+                 ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">مستوى الصعوبة</span>
+                <Info size={14} className="text-muted-foreground" />
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between py-2">
-            <Switch 
-                checked={autoAdvance} 
-                onCheckedChange={setAutoAdvance} 
-            />
-            <div className="flex items-center gap-2">
-              <div className="text-right">
-                <p className="text-sm font-bold">الانتقال التلقائي</p>
-                <p className="text-[10px] text-muted-foreground">بعد الإجابة مباشرة</p>
+            <div className="flex items-center justify-between py-2">
+              <div className="flex gap-2">
+                {[15, 30, 60].map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => handleTimeChange(t)}
+                    className={cn(
+                      "w-10 h-8 rounded-lg text-[10px] font-bold border transition-all",
+                      questionTime === t ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
+                    )}
+                  >
+                    {t}ث
+                  </button>
+                ))}
               </div>
-              <ChevronRight size={18} className="text-muted-foreground" />
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">وقت السؤال</span>
+                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+                   <RotateCcw size={16} className="text-primary" />
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between py-2">
-            <Switch 
-                checked={hintsEnabled} 
-                onCheckedChange={setHintsEnabled} 
-            />
-            <div className="flex items-center gap-2">
-              <p className="text-sm font-bold">تفعيل التلميحات</p>
-              <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-                 <HelpCircle size={16} className="text-primary" />
+            <div className="flex items-center justify-between py-2">
+              <Switch 
+                  checked={autoAdvance} 
+                  onCheckedChange={handleAutoAdvanceChange} 
+              />
+              <div className="flex items-center gap-2">
+                <div className="text-right">
+                  <p className="text-sm font-bold">الانتقال التلقائي</p>
+                  <p className="text-[10px] text-muted-foreground">بعد الإجابة مباشرة</p>
+                </div>
+                <ChevronRight size={18} className="text-muted-foreground" />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between py-2">
+              <Switch 
+                  checked={hintsEnabled} 
+                  onCheckedChange={handleHintsChange} 
+              />
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-bold">تفعيل التلميحات</p>
+                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+                   <HelpCircle size={16} className="text-primary" />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Audio Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">الصوت والمؤثرات</span>
-          <Volume2 size={18} className="text-primary" />
-        </div>
+        {/* Audio Section */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-end gap-2 text-muted-foreground">
+            <span className="font-bold text-foreground">الصوت والمؤثرات</span>
+            <Volume2 size={18} className="text-primary" />
+          </div>
 
-        <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
-          <div className="flex items-center justify-between">
-            <Switch 
-                checked={musicEnabled} 
-                onCheckedChange={setMusicEnabled} 
-            />
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold">الموسيقى الخلفية</span>
-              <Music size={18} className="text-muted-foreground" />
+          <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
+            <div className="flex items-center justify-between">
+              <Switch 
+                  checked={musicEnabled} 
+                  onCheckedChange={handleMusicChange} 
+              />
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">الموسيقى الخلفية</span>
+                <Music size={18} className="text-muted-foreground" />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Switch 
+                  checked={effectsEnabled} 
+                  onCheckedChange={handleEffectsChange} 
+              />
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">المؤثرات الصوتية</span>
+                <BellRing size={18} className="text-muted-foreground" />
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-4">
+               <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground">
+                 <span>{volume}%</span>
+                 <span>مستوى الصوت</span>
+               </div>
+               <Slider 
+                value={volume} 
+                onValueChange={handleVolumeChange} 
+                max={100} 
+                step={1} 
+                className="py-4" 
+               />
             </div>
           </div>
-
-          <div className="flex items-center justify-between">
-            <Switch 
-                checked={effectsEnabled} 
-                onCheckedChange={setEffectsEnabled} 
-            />
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold">المؤثرات الصوتية</span>
-              <BellRing size={18} className="text-muted-foreground" />
-            </div>
-          </div>
-
-          <div className="space-y-4 pt-4">
-             <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground">
-               <span>{volume}%</span>
-               <span>مستوى الصوت</span>
-             </div>
-             <Slider 
-              value={volume} 
-              onValueChange={setVolume} 
-              max={100} 
-              step={1} 
-              className="py-4" 
-             />
-          </div>
         </div>
-      </div>
+
 
       {/* Data Management */}
       <div className="space-y-4">
