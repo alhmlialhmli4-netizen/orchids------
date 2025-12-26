@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Download, Plus, ListFilter, Trash2, Edit2, CheckCircle2, Circle } from "lucide-react";
+import { ChevronRight, Download, Plus, ListFilter, Trash2, Edit2, CheckCircle2, Circle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
