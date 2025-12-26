@@ -95,41 +95,8 @@ export default function StorePage() {
 
   return (
     <div className="space-y-8 py-4 pb-12" dir="rtl">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground hover:scale-110 transition-transform">
-          <ChevronRight size={24} />
-        </Link>
-        <h1 className="text-xl font-bold">المتجر</h1>
-        <button className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-muted-foreground">
-          <History size={20} />
-        </button>
-      </div>
-
-      {/* Currency */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="bg-secondary/50 rounded-2xl p-4 flex items-center justify-between border border-white/5">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-            <Gem size={20} className="text-purple-500" fill="currentColor" />
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold text-muted-foreground">الجواهر</p>
-            <p className="text-xl font-black tabular-nums">{user?.gems || 0}</p>
-          </div>
-        </div>
-        <div className="bg-secondary/50 rounded-2xl p-4 flex items-center justify-between border border-white/5">
-          <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
-            <Coins size={20} className="text-orange-500" fill="currentColor" />
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold text-muted-foreground">العملات</p>
-            <p className="text-xl font-black tabular-nums">{user?.coins?.toLocaleString() || 0}</p>
-          </div>
-        </div>
-      </div>
-
       {/* Tabs */}
-      <div className="bg-secondary/30 rounded-2xl p-1 flex">
+      <div className="bg-secondary/30 rounded-2xl p-1 flex mt-2">
         {tabs.map((tab) => (
           <button
             key={tab.id}
