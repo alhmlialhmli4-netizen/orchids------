@@ -572,10 +572,10 @@ export default function TeacherMode() {
         <TabsContent value="classifications" className="space-y-6 md:space-y-8 mt-0">
           <div className="grid gap-4 md:gap-6">
             {/* Subjects Management */}
-            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-4 md:p-6 space-y-4 shadow-lg">
-              <div className="flex items-center justify-between mb-2 md:mb-4">
+            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden">
+              <div className="flex items-center justify-between mb-2 md:mb-4 px-1">
                 <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
-                  <BookOpen className="text-primary" size={18} md-size={24} />
+                  <BookOpen className="text-primary" size={20} />
                   إدارة المواد
                 </h3>
                 {editingMetadata?.type === 'subjects' && (
@@ -587,7 +587,7 @@ export default function TeacherMode() {
               </div>
               <div className="space-y-3">
                 <div className="flex flex-col gap-3">
-                  <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto no-scrollbar">
+                  <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto no-scrollbar scroll-smooth">
                     {EMOJI_OPTIONS.map(emoji => (
                       <button 
                         key={emoji} 
@@ -606,46 +606,46 @@ export default function TeacherMode() {
                       value={newItemName}
                       onChange={(e) => setNewItemName(e.target.value)}
                       placeholder="اسم المادة..." 
-                      className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right flex-1 text-sm" 
+                      className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right flex-1 text-sm min-w-0" 
                     />
-                    <Button onClick={() => handleAddOrEditMetadata("subjects")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-primary font-bold text-sm">
+                    <Button onClick={() => handleAddOrEditMetadata("subjects")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-primary font-bold text-sm shrink-0">
                       {editingMetadata?.type === 'subjects' ? 'حفظ' : 'إضافة'}
                     </Button>
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 md:mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 md:mt-4">
                 {subjects.map(s => (
-                  <div key={s.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
-                    <div className="flex items-center gap-2">
+                  <div key={s.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors overflow-hidden">
+                    <span className="font-bold text-sm md:text-base flex items-center gap-2 truncate">
+                      {s.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />}
+                      <span className="truncate">{s.name}</span>
+                      <span className="text-lg md:text-xl opacity-80 shrink-0">{s.icon || "📚"}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {!s.isSystem ? (
-                        <div className="flex gap-1">
+                        <>
                           <button onClick={() => handleEditMetadata(s, "subjects")} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
-                            <Edit2 size={12} md-size={14} />
+                            <Edit2 size={14} />
                           </button>
                           <button onClick={() => handleDeleteMetadata("subjects", s.id)} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
-                            <Trash2 size={12} md-size={14} />
+                            <Trash2 size={14} />
                           </button>
-                        </div>
+                        </>
                       ) : (
-                        <Settings2 size={12} className="text-muted-foreground/30 ml-2" />
+                        <Settings2 size={12} className="text-muted-foreground/30" />
                       )}
-                      <span className="text-lg md:text-xl opacity-80">{s.icon || "📚"}</span>
                     </div>
-                    <span className="font-bold text-sm md:text-base flex items-center gap-2">
-                      {s.name}
-                      {s.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
-                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Levels Management */}
-            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-4 md:p-6 space-y-4 shadow-lg">
-              <div className="flex items-center justify-between mb-2 md:mb-4">
+            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden">
+              <div className="flex items-center justify-between mb-2 md:mb-4 px-1">
                 <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
-                  <GraduationCap className="text-purple-500" size={18} md-size={24} />
+                  <GraduationCap className="text-purple-500" size={20} />
                   إدارة المراحل
                 </h3>
                 {editingMetadata?.type === 'academic-levels' && (
@@ -660,43 +660,43 @@ export default function TeacherMode() {
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   placeholder="اسم المرحلة..." 
-                  className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right text-sm" 
+                  className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right flex-1 text-sm min-w-0" 
                 />
-                <Button onClick={() => handleAddOrEditMetadata("academic-levels")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-purple-600 font-bold text-sm">
+                <Button onClick={() => handleAddOrEditMetadata("academic-levels")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-purple-600 font-bold text-sm shrink-0">
                   {editingMetadata?.type === 'academic-levels' ? 'حفظ' : 'إضافة'}
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 md:mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 md:mt-4">
                 {levels.map(l => (
-                  <div key={l.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
-                    <div className="flex items-center gap-2">
+                  <div key={l.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors overflow-hidden">
+                    <span className="font-bold text-sm md:text-base flex items-center gap-2 truncate">
+                      {l.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />}
+                      <span className="truncate">{l.name}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {!l.isSystem ? (
-                        <div className="flex gap-1">
+                        <>
                           <button onClick={() => handleEditMetadata(l, "academic-levels")} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
-                            <Edit2 size={12} md-size={14} />
+                            <Edit2 size={14} />
                           </button>
                           <button onClick={() => handleDeleteMetadata("academic-levels", l.id)} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
-                            <Trash2 size={12} md-size={14} />
+                            <Trash2 size={14} />
                           </button>
-                        </div>
+                        </>
                       ) : (
-                        <Settings2 size={12} className="text-muted-foreground/30 ml-2" />
+                        <Settings2 size={12} className="text-muted-foreground/30" />
                       )}
                     </div>
-                    <span className="font-bold text-sm md:text-base flex items-center gap-2">
-                      {l.name}
-                      {l.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
-                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Terms Management */}
-            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-4 md:p-6 space-y-4 shadow-lg">
-              <div className="flex items-center justify-between mb-2 md:mb-4">
+            <div className="bg-card border border-white/5 rounded-3xl md:rounded-[2.5rem] p-3.5 md:p-6 space-y-4 shadow-lg overflow-hidden">
+              <div className="flex items-center justify-between mb-2 md:mb-4 px-1">
                 <h3 className="text-lg md:text-xl font-black flex items-center gap-2">
-                  <Calendar className="text-orange-500" size={18} md-size={24} />
+                  <Calendar className="text-orange-500" size={20} />
                   إدارة الفصول
                 </h3>
                 {editingMetadata?.type === 'terms' && (
@@ -711,33 +711,33 @@ export default function TeacherMode() {
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   placeholder="اسم الفصل..." 
-                  className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right text-sm" 
+                  className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right flex-1 text-sm min-w-0" 
                 />
-                <Button onClick={() => handleAddOrEditMetadata("terms")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-orange-600 font-bold text-sm">
+                <Button onClick={() => handleAddOrEditMetadata("terms")} disabled={submitting} className="h-11 md:h-12 px-4 md:px-6 rounded-xl bg-orange-600 font-bold text-sm shrink-0">
                   {editingMetadata?.type === 'terms' ? 'حفظ' : 'إضافة'}
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 md:mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 md:mt-4">
                 {terms.map(t => (
-                  <div key={t.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
-                    <div className="flex items-center gap-2">
+                  <div key={t.id} className="flex items-center justify-between p-2.5 md:p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors overflow-hidden">
+                    <span className="font-bold text-sm md:text-base flex items-center gap-2 truncate">
+                      {t.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />}
+                      <span className="truncate">{t.name}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {!t.isSystem ? (
-                        <div className="flex gap-1">
+                        <>
                           <button onClick={() => handleEditMetadata(t, "terms")} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
-                            <Edit2 size={12} md-size={14} />
+                            <Edit2 size={14} />
                           </button>
                           <button onClick={() => handleDeleteMetadata("terms", t.id)} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
-                            <Trash2 size={12} md-size={14} />
+                            <Trash2 size={14} />
                           </button>
-                        </div>
+                        </>
                       ) : (
-                        <Settings2 size={12} className="text-muted-foreground/30 ml-2" />
+                        <Settings2 size={12} className="text-muted-foreground/30" />
                       )}
                     </div>
-                    <span className="font-bold text-sm md:text-base flex items-center gap-2">
-                      {t.name}
-                      {t.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
-                    </span>
                   </div>
                 ))}
               </div>
