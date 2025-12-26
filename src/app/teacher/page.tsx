@@ -596,8 +596,18 @@ export default function TeacherMode() {
               </div>
               <div className="grid grid-cols-2 gap-2 mt-4">
                 {levels.map(l => (
-                  <div key={l.id} className="p-3 rounded-xl bg-secondary/50 font-bold">
-                    {l.name}
+                  <div key={l.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                    <div className="flex items-center gap-2">
+                      {!l.isSystem && (
+                        <button onClick={() => handleDeleteMetadata("academic-levels", l.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 opacity-0 group-hover:opacity-100 transition-all">
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                    <span className="font-bold flex items-center gap-2">
+                      {l.name}
+                      {l.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
+                    </span>
                   </div>
                 ))}
               </div>
