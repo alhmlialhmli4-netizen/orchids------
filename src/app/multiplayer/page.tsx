@@ -185,9 +185,10 @@ function MultiplayerContent() {
 
     setTimeout(() => {
       const nextIndex = currentQuestionIndex + 1;
-      if (questions && nextIndex < questions.length) {
+      const currentQuestions = questionsRef.current;
+      if (currentQuestions && nextIndex < currentQuestions.length) {
         setCurrentQuestionIndex(nextIndex);
-        setCurrentQuestion(questions[nextIndex]);
+        setCurrentQuestion(currentQuestions[nextIndex]);
         if (connection) {
           connection.send({ type: "next_question", index: nextIndex });
         }
