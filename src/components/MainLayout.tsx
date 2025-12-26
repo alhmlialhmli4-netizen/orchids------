@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { BottomNav } from "./BottomNav";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-// Fixed imports to resolve ReferenceError
 import { 
   Bell, 
   Settings, 
@@ -14,7 +13,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
 import { useUserData } from "@/components/user-provider";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {

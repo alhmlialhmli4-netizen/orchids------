@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-// Fixed imports to resolve ReferenceError
 import { 
   ChevronRight, 
   Download, 
@@ -221,7 +220,7 @@ export default function TeacherMode() {
   };
 
   return (
-    <div className="space-y-8 py-4 pb-20">
+    <div className="space-y-8 py-4 pb-20" dir="rtl">
       {/* Header */}
       <div className="flex items-center justify-between">
         <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white hover:bg-secondary/80 transition-colors">
@@ -230,12 +229,10 @@ export default function TeacherMode() {
         <h1 className="text-xl font-bold">نمط المعلم</h1>
         <div className="flex gap-2">
           <label className="cursor-pointer">
-            <Input type="file" className="hidden" accept=".json" onChange={handleImport} />
-            <Button variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2" asChild>
-              <span>
-                <Plus size={18} />
-                استيراد
-              </span>
+            <input type="file" className="hidden" accept=".json" onChange={handleImport} />
+            <Button variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
+              <Plus size={18} />
+              استيراد
             </Button>
           </label>
           <Button onClick={handleExport} variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
@@ -362,7 +359,7 @@ export default function TeacherMode() {
                     value={options[i]}
                     onChange={(e) => handleOptionChange(i, e.target.value)}
                     placeholder={`الخيار ${i + 1}`}
-                    className="bg-transparent border-none h-8 p-0 focus-visible:ring-0"
+                    className="bg-transparent border-none h-8 p-0 focus-visible:ring-0 text-right"
                   />
                   <button 
                     onClick={() => setSelectedCorrect(i)}
@@ -424,7 +421,7 @@ export default function TeacherMode() {
             value={searchQuery}
             onChange={handleSearch}
             placeholder="بحث في الأسئلة..." 
-            className="pr-12 bg-secondary border-none h-12 rounded-xl" 
+            className="pr-12 bg-secondary border-none h-12 rounded-xl text-right" 
           />
         </div>
 
