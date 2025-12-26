@@ -483,35 +483,35 @@ export default function TeacherMode() {
               { title: "إدارة الوحدات", type: "units", icon: Layers, color: "text-blue-500", ref: unitsRef, data: units, parent: subjects, parentLabel: "اختر المادة", parentType: "subjectId" },
               { title: "إدارة الدروس", type: "topics", icon: BookMarked, color: "text-green-500", ref: topicsRef, data: topics, parent: units, parentLabel: "اختر الوحدة", parentType: "unitId" }
             ].map((section) => (
-              <div key={section.type} ref={section.ref} className={cn("bg-card border rounded-[2.5rem] p-6 space-y-4 shadow-lg transition-all duration-500", editingMetadata?.type === section.type ? "border-primary ring-1 ring-primary/20" : "border-white/5")}>
+              <div key={section.type} ref={section.ref} className={cn("bg-card border rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-6 space-y-4 shadow-lg transition-all duration-500", editingMetadata?.type === section.type ? "border-primary ring-1 ring-primary/20" : "border-white/5")}>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xl font-black flex items-center gap-2"><section.icon className={section.color} size={20} />{section.title}</h3>
-                  {editingMetadata?.type === section.type && <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); setSelectedParentId(""); }} variant="ghost" size="sm" className="text-red-500 bg-red-500/5 hover:bg-red-500/10"><X size={14} className="ml-1" />إلغاء</Button>}
+                  <h3 className="text-lg md:text-xl font-black flex items-center gap-2"><section.icon className={section.color} size={20} />{section.title}</h3>
+                  {editingMetadata?.type === section.type && <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); setSelectedParentId(""); }} variant="ghost" size="sm" className="text-red-500 bg-red-500/5 hover:bg-red-500/10 h-8 md:h-9"><X size={14} className="ml-1" />إلغاء</Button>}
                 </div>
                 <div className="space-y-3">
                   {section.type === 'subjects' && (
                     <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto no-scrollbar">
-                      {EMOJI_OPTIONS.map(emoji => <button key={emoji} onClick={() => setNewItemIcon(emoji)} className={cn("w-10 h-10 flex items-center justify-center rounded-lg text-xl transition-all", newItemIcon === emoji ? "bg-primary shadow-inner" : "hover:bg-white/5")}>{emoji}</button>)}
+                      {EMOJI_OPTIONS.map(emoji => <button key={emoji} onClick={() => setNewItemIcon(emoji)} className={cn("w-9 h-9 md:w-10 md:h-10 shrink-0 flex items-center justify-center rounded-lg text-xl transition-all", newItemIcon === emoji ? "bg-primary shadow-inner" : "hover:bg-white/5")}>{emoji}</button>)}
                     </div>
                   )}
                   {section.parent && (
                     <Select value={selectedParentId} onValueChange={setSelectedParentId}>
-                      <SelectTrigger className="h-12 bg-secondary border-none rounded-xl text-sm"><SelectValue placeholder={section.parentLabel} /></SelectTrigger>
+                      <SelectTrigger className="h-11 md:h-12 bg-secondary border-none rounded-xl text-sm"><SelectValue placeholder={section.parentLabel} /></SelectTrigger>
                       <SelectContent>{section.parent.map(p => <SelectItem key={p.id} value={p.id.toString()}>{p.name}</SelectItem>)}</SelectContent>
                     </Select>
                   )}
                   <div className="flex gap-2">
-                    <Input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder="الاسم..." className="h-12 bg-secondary border-none rounded-xl text-right flex-1" />
-                    <Button onClick={() => handleAddOrEditMetadata(section.type)} disabled={submitting} className="h-12 px-8 rounded-xl bg-primary font-bold">{editingMetadata?.type === section.type ? 'حفظ' : 'إضافة'}</Button>
+                    <Input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder="الاسم..." className="h-11 md:h-12 bg-secondary border-none rounded-xl text-right flex-1 min-w-0" />
+                    <Button onClick={() => handleAddOrEditMetadata(section.type)} disabled={submitting} className="h-11 md:h-12 px-4 md:px-8 rounded-xl bg-primary font-bold shrink-0">{editingMetadata?.type === section.type ? 'حفظ' : 'إضافة'}</Button>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
                   {section.data.map(item => (
-                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
-                      <span className="font-bold text-sm flex items-center gap-2 truncate">
+                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors gap-2 overflow-hidden">
+                      <span className="font-bold text-sm flex items-center gap-2 truncate min-w-0">
                         {item.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />}
                         <span className="truncate">{item.name}</span>
-                        {item.icon && <span className="text-lg opacity-80">{item.icon}</span>}
+                        {item.icon && <span className="text-lg opacity-80 shrink-0">{item.icon}</span>}
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {!item.isSystem ? (
