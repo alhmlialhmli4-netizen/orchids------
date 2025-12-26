@@ -230,34 +230,20 @@ function MultiplayerContent() {
   ];
 
   const handleAnswer = (answer: string) => {
-    const isCorrect = answer === currentQuestion?.correctAnswer;
-    const points = isCorrect ? 10 : 0;
-    const newScore = score.me + points;
-    setScore((prev: any) => ({ ...prev, me: newScore }));
+    if (myAnswer || isRevealed) return; // Prevent multiple choices or answering after reveal
+    
+    setMyAnswer(answer);
     
     if (connection) {
-      connection.send({ type: "score_update", score: newScore });
+      connection.send({ type: "player_answer", answer: answer });
     }
 
+    const isCorrect = answer === currentQuestion?.correctAnswer;
     if (isCorrect) {
-      toast.success("إجابة صحيحة! +١٠ نقاط");
+      toast.success("إجابة صحيحة!");
     } else {
       toast.error("إجابة خاطئة!");
     }
-
-    setTimeout(() => {
-      const nextIndex = currentQuestionIndex + 1;
-      const currentQuestions = questionsRef.current;
-      if (currentQuestions && nextIndex < currentQuestions.length) {
-        setCurrentQuestionIndex(nextIndex);
-        setCurrentQuestion(currentQuestions[nextIndex]);
-        if (connection) {
-          connection.send({ type: "next_question", index: nextIndex });
-        }
-      } else {
-        setGameState("finished");
-      }
-    }, 1500);
   };
 
   if (gameState === "lobby") {
