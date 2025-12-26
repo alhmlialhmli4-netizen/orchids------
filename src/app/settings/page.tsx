@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Info, HelpCircle, Moon, Sun, Download, Loader2 } from "lucide-react";
+import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Info, HelpCircle, Moon, Sun, Download, Loader2, Camera, ShieldCheck, Zap, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -24,6 +24,7 @@ export default function SettingsPage() {
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [effectsEnabled, setEffectsEnabled] = useState(true);
   const [playerName, setPlayerName] = useState("سارة");
+  const [avatar, setAvatar] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function SettingsPage() {
 
         if (user && !user.error) {
           setPlayerName(user.username || "سارة");
+          setAvatar(user.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop");
         }
       } catch (err) {
         console.error("Failed to load settings from DB:", err);
@@ -76,15 +78,15 @@ export default function SettingsPage() {
     }
   };
 
-  const savePlayerName = async (name: string) => {
+  const saveUserData = async (data: any) => {
     try {
       await fetch("/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: name }),
+        body: JSON.stringify(data),
       });
     } catch (err) {
-      console.error("Failed to save player name:", err);
+      console.error("Failed to save user data:", err);
     }
   };
 
@@ -125,15 +127,25 @@ export default function SettingsPage() {
 
   const handlePlayerNameChange = (name: string) => {
     setPlayerName(name);
-    savePlayerName(name);
+    saveUserData({ username: name });
+  };
+
+  const handleAvatarChange = () => {
+    const newAvatar = prompt("أدخل رابط الصورة الجديدة:", avatar);
+    if (newAvatar && newAvatar.startsWith("http")) {
+      setAvatar(newAvatar);
+      saveUserData({ avatar: newAvatar });
+      toast.success("تم تحديث صورة الملف الشخصي");
+    }
   };
 
   const themes = [
-    { id: "light", name: "Professional Light", desc: "أبيض ناصع", color: "bg-zinc-50", icon: <Sun size={14} className="text-orange-500" /> },
-    { id: "dark", name: "Midnight Pro", desc: "أزرق عميق", color: "bg-[#0a0a0c]", icon: <Moon size={14} className="text-blue-400" /> },
-    { id: "charcoal", name: "Charcoal Gold", desc: "رمادي وفخامة", color: "bg-[#1c1c1e]", icon: <Palette size={14} className="text-amber-500" /> },
-    { id: "emerald", name: "Emerald Slate", desc: "أخضر زمردي", color: "bg-[#061a15]", icon: <Palette size={14} className="text-emerald-500" /> },
-    { id: "royal", name: "Royal Purple", desc: "بنفسجي ملكي", color: "bg-[#140b2a]", icon: <Palette size={14} className="text-purple-500" /> },
+    { id: "light", name: "أبيض احترافي", desc: "هادئ ومنظم", color: "bg-white", icon: <Sun className="text-orange-500" /> },
+    { id: "dark", name: "أسود فخم", desc: "مريح للعين", color: "bg-zinc-900", icon: <Moon className="text-blue-400" /> },
+    { id: "charcoal", name: "فحم وذهب", desc: "لمسة ملكية", color: "bg-[#1c1c1e]", icon: <Crown className="text-amber-500" /> },
+    { id: "emerald", name: "زمردي هادئ", desc: "أناقة الطبيعة", color: "bg-[#061a15]", icon: <Sparkles className="text-emerald-500" /> },
+    { id: "royal", name: "أرجواني ملكي", desc: "إبداع وتميز", color: "bg-[#140b2a]", icon: <Zap className="text-purple-500" /> },
+    { id: "dark-red", name: "أحمر عميق", desc: "قوة وحماس", color: "bg-[#0f0505]", icon: <Palette className="text-red-500" /> },
   ];
 
   const handleExport = async () => {
@@ -172,7 +184,6 @@ export default function SettingsPage() {
         
         if (!Array.isArray(questions)) throw new Error("Format error");
 
-        // Import questions one by one via API
         for (const q of questions) {
           await fetch("/api/questions", {
             method: "POST",
@@ -191,7 +202,7 @@ export default function SettingsPage() {
 
   const handleReset = async () => {
     const defaultSettings = {
-      theme: "dark",
+      theme: "dark-red",
       difficulty: "medium",
       questionTime: 30,
       volume: 80,
@@ -201,7 +212,7 @@ export default function SettingsPage() {
       effectsEnabled: true,
     };
 
-    setTheme("dark");
+    setTheme("dark-red");
     setDifficulty("medium");
     setQuestionTime(30);
     setVolume([80]);
@@ -210,10 +221,11 @@ export default function SettingsPage() {
     setMusicEnabled(false);
     setEffectsEnabled(true);
     setPlayerName("سارة");
+    setAvatar("https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop");
     
     await Promise.all([
       saveSettings(defaultSettings),
-      savePlayerName("سارة")
+      saveUserData({ username: "سارة", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" })
     ]);
 
     toast.success("تم إعادة تعيين جميع الإعدادات");
@@ -228,7 +240,6 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8 py-4 pb-12" dir="rtl">
-      {/* Hidden File Input for Import */}
       <input 
         type="file" 
         id="import-questions" 
@@ -237,49 +248,54 @@ export default function SettingsPage() {
         onChange={handleImport}
       />
       
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:scale-110">
-          <ChevronRight size={24} />
-        </Link>
-        <h1 className="text-xl font-bold">الإعدادات</h1>
-        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary/50 text-muted-foreground">
-          <HelpCircle size={20} />
+      {/* Profile Section with Avatar */}
+      <div className="flex flex-col items-center gap-6 py-6 bg-card rounded-[2.5rem] border border-border/50 shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-primary/10 to-transparent" />
+        
+        <div className="relative group mt-4">
+          <div className="w-28 h-28 rounded-full border-4 border-background shadow-2xl overflow-hidden ring-4 ring-primary/20 transition-transform group-hover:scale-105 duration-300">
+            <img 
+              src={avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"} 
+              alt="Profile" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <button 
+            onClick={handleAvatarChange}
+            className="absolute bottom-0 right-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center border-4 border-background shadow-lg hover:scale-110 active:scale-95 transition-all"
+          >
+            <Camera size={18} />
+          </button>
         </div>
-      </div>
 
-      {/* Profile Section */}
-      <div className="space-y-4">
-        <label className="text-sm font-bold text-muted-foreground flex justify-start">اسم اللاعب</label>
-        <div className="relative group">
-           <div className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-secondary rounded-full border-2 border-primary/20 flex items-center justify-center overflow-hidden z-10">
-             <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
-                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center relative">
-                   <div className="absolute bottom-0 right-0 w-3 h-3 bg-primary rounded-full border-2 border-background" />
-                </div>
-             </div>
-             <button className="absolute inset-0 bg-primary/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <Edit2 size={16} className="text-white" />
-             </button>
+        <div className="w-full px-8 space-y-2">
+           <div className="flex items-center justify-center gap-2 text-muted-foreground mb-1">
+             <ShieldCheck size={14} className="text-primary" />
+             <span className="text-[10px] font-bold uppercase tracking-widest">معلومات اللاعب</span>
            </div>
+           <div className="relative">
              <Input 
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               onBlur={(e) => handlePlayerNameChange(e.target.value)}
-              className="h-14 bg-secondary border-none rounded-2xl text-right pr-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all"
-              placeholder="أدخل اسمك هنا"
+              className="h-14 bg-secondary/50 border-none rounded-2xl text-center font-bold text-xl focus-visible:ring-2 focus-visible:ring-primary/30 transition-all"
+              placeholder="اسم اللاعب"
              />
-          </div>
+             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/30">
+               <Edit2 size={16} />
+             </div>
+           </div>
         </div>
+      </div>
 
         {/* Themes Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-start gap-2 text-muted-foreground">
             <Palette size={18} className="text-primary" />
-            <span className="font-bold text-foreground">المظهر والثيمات الاحترافية</span>
+            <span className="font-bold text-foreground">الثيمات والمظهر الاحترافي</span>
           </div>
           
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             {themes.map((t) => (
               <button
                 key={t.id}
@@ -289,130 +305,118 @@ export default function SettingsPage() {
                   toast.info(`تم تفعيل ثيم ${t.name}`);
                 }}
                 className={cn(
-                  "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95 group",
-                  (theme === t.id) ? "border-primary bg-primary/5 shadow-lg" : "border-transparent bg-secondary/20 hover:bg-secondary/40"
+                  "relative flex items-center gap-4 p-4 rounded-3xl border-2 transition-all group overflow-hidden",
+                  (theme === t.id) 
+                    ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" 
+                    : "border-border bg-card hover:border-primary/30 hover:bg-secondary/30"
                 )}
               >
-
-              <div className={cn("w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-white/10 shadow-inner", t.color)}>
-                <div className="absolute inset-0 flex items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity">
+                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner", t.color)}>
+                  <div className="opacity-80 group-hover:scale-110 transition-transform">
                     {t.icon}
+                  </div>
                 </div>
-                {(theme === t.id) && (
-                  <div className="absolute inset-0 border-2 border-primary rounded-xl" />
-                )}
-                {(theme === t.id) && (
-                  <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold animate-in zoom-in duration-300 shadow-xl">
-                    <Check size={8} className="inline mr-0.5" /> نشط
+                <div className="text-right">
+                  <p className="text-sm font-bold">{t.name}</p>
+                  <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                </div>
+                {theme === t.id && (
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center shadow-lg animate-in zoom-in duration-300">
+                    <Check size={14} />
                   </div>
                 )}
-              </div>
-              <div className="text-center pb-2">
-                <p className="text-[10px] font-bold truncate max-w-[80px]">{t.name}</p>
-                <p className="text-[8px] text-muted-foreground">{t.desc}</p>
-              </div>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
       {/* Game Settings */}
       <div className="space-y-4">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">إعدادات اللعب</span>
+        <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Gamepad2 size={18} className="text-primary" />
+          <span className="font-bold text-foreground">تفضيلات اللعب</span>
         </div>
 
-        <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex gap-2">
+        <div className="space-y-1 bg-card rounded-[2rem] border border-border/50 shadow-sm divide-y divide-border/30 overflow-hidden">
+            <div className="flex items-center justify-between p-5">
+              <div className="flex gap-1.5">
                {["easy", "medium", "hard"].map((d) => (
                    <button
                      key={d}
                      onClick={() => handleDifficultyChange(d)}
                      className={cn(
-                       "px-3 py-1 rounded-lg text-[10px] font-bold border transition-all",
-                       difficulty === d ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
+                       "px-4 py-2 rounded-xl text-xs font-bold transition-all",
+                       difficulty === d 
+                        ? "bg-primary text-white shadow-md shadow-primary/20" 
+                        : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                      )}
                    >
                      {d === "easy" ? "سهل" : d === "medium" ? "متوسط" : "صعب"}
                    </button>
                  ))}
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold">مستوى الصعوبة</span>
-                <Info size={14} className="text-muted-foreground" />
-              </div>
+              <span className="text-sm font-bold">مستوى الصعوبة</span>
             </div>
 
-            <div className="flex items-center justify-between py-2">
-              <div className="flex gap-2">
+            <div className="flex items-center justify-between p-5">
+              <div className="flex gap-1.5">
                 {[15, 30, 60].map((t) => (
                   <button
                     key={t}
                     onClick={() => handleTimeChange(t)}
                     className={cn(
-                      "w-10 h-8 rounded-lg text-[10px] font-bold border transition-all",
-                      questionTime === t ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
+                      "w-12 h-10 rounded-xl text-xs font-bold transition-all",
+                      questionTime === t 
+                        ? "bg-primary text-white shadow-md shadow-primary/20" 
+                        : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                     )}
                   >
                     {t}ث
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold">وقت السؤال</span>
-                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-                   <RotateCcw size={16} className="text-primary" />
-                </div>
-              </div>
+              <span className="text-sm font-bold">وقت السؤال</span>
             </div>
 
-            <div className="flex items-center justify-between py-2">
+            <div className="flex items-center justify-between p-5">
               <Switch 
                   checked={autoAdvance} 
                   onCheckedChange={handleAutoAdvanceChange} 
               />
-              <div className="flex items-center gap-2">
-                <div className="text-right">
+              <div className="text-right">
                   <p className="text-sm font-bold">الانتقال التلقائي</p>
-                  <p className="text-[10px] text-muted-foreground">بعد الإجابة مباشرة</p>
-                </div>
-                <ChevronRight size={18} className="text-muted-foreground" />
+                  <p className="text-[10px] text-muted-foreground">التوجه للسؤال التالي فور الإجابة</p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between py-2">
+            <div className="flex items-center justify-between p-5">
               <Switch 
                   checked={hintsEnabled} 
                   onCheckedChange={handleHintsChange} 
               />
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-bold">تفعيل التلميحات</p>
-                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-                   <HelpCircle size={16} className="text-primary" />
-                </div>
-              </div>
+              <p className="text-sm font-bold">تفعيل التلميحات الذكية</p>
             </div>
-          </div>
         </div>
+      </div>
 
         {/* Audio Section */}
         <div className="space-y-4">
-          <div className="flex items-center justify-end gap-2 text-muted-foreground">
-            <span className="font-bold text-foreground">الصوت والمؤثرات</span>
+          <div className="flex items-center justify-start gap-2 text-muted-foreground">
             <Volume2 size={18} className="text-primary" />
+            <span className="font-bold text-foreground">الصوت والموسيقى</span>
           </div>
 
-          <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
+          <div className="space-y-4 bg-card p-6 rounded-[2rem] border border-border/50 shadow-sm">
             <div className="flex items-center justify-between">
               <Switch 
                   checked={musicEnabled} 
                   onCheckedChange={handleMusicChange} 
               />
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold">الموسيقى الخلفية</span>
-                <Music size={18} className="text-muted-foreground" />
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold">الموسيقى الهادئة</span>
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Music size={18} className="text-primary" />
+                </div>
               </div>
             </div>
 
@@ -421,16 +425,18 @@ export default function SettingsPage() {
                   checked={effectsEnabled} 
                   onCheckedChange={handleEffectsChange} 
               />
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold">المؤثرات الصوتية</span>
-                <BellRing size={18} className="text-muted-foreground" />
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold">المؤثرات التفاعلية</span>
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <BellRing size={18} className="text-primary" />
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4 pt-4">
-               <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground">
-                 <span>{volume}%</span>
-                 <span>مستوى الصوت</span>
+            <div className="space-y-4 pt-4 border-t border-border/30">
+               <div className="flex justify-between items-center">
+                 <span className="text-sm font-bold text-primary">{volume}%</span>
+                 <span className="text-sm font-bold">مستوى الصوت العام</span>
                </div>
                <Slider 
                 value={volume} 
@@ -446,29 +452,29 @@ export default function SettingsPage() {
 
       {/* Data Management */}
       <div className="space-y-4">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">إدارة البيانات</span>
+        <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Database size={18} className="text-primary" />
+          <span className="font-bold text-foreground">البيانات والنسخ الاحتياطي</span>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <Button 
             variant="secondary" 
-            className="h-24 rounded-2xl flex flex-col gap-2 hover:bg-primary/10 transition-all border border-transparent hover:border-primary/20"
+            className="h-28 rounded-3xl flex flex-col gap-3 hover:bg-primary/5 hover:border-primary/20 border border-transparent transition-all group"
             onClick={() => document.getElementById('import-questions')?.click()}
           >
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Download size={20} className="text-primary rotate-180" />
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Download size={24} className="text-primary rotate-180" />
             </div>
             <span className="text-xs font-bold">استيراد الأسئلة</span>
           </Button>
           <Button 
             variant="secondary" 
-            className="h-24 rounded-2xl flex flex-col gap-2 hover:bg-primary/10 transition-all border border-transparent hover:border-primary/20"
+            className="h-28 rounded-3xl flex flex-col gap-3 hover:bg-primary/5 hover:border-primary/20 border border-transparent transition-all group"
             onClick={handleExport}
           >
-             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Download size={20} className="text-primary" />
+             <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Download size={24} className="text-primary" />
             </div>
             <span className="text-xs font-bold">تصدير الأسئلة</span>
           </Button>
@@ -476,20 +482,34 @@ export default function SettingsPage() {
       </div>
 
       {/* Reset */}
-      <Button 
-        variant="ghost" 
-        onClick={handleReset}
-        className="w-full text-primary hover:text-primary hover:bg-primary/10 gap-2 font-bold py-8 border-2 border-dashed border-primary/20 rounded-3xl"
-      >
-        <RotateCcw size={18} />
-        إعادة تعيين كافة الإعدادات للمصنع
-      </Button>
+      <div className="pt-4">
+        <Button 
+          variant="ghost" 
+          onClick={handleReset}
+          className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 gap-2 font-bold py-10 border-2 border-dashed border-destructive/20 rounded-[2rem] transition-all"
+        >
+          <RotateCcw size={20} />
+          إعادة تعيين كافة الإعدادات والعودة للوضع الافتراضي
+        </Button>
+      </div>
 
       {/* Footer info */}
-      <div className="text-center space-y-1 py-4 opacity-30">
-        <p className="text-[10px] font-bold uppercase tracking-widest">الإصدار 2.4.0 (Build 104)</p>
-        <p className="text-[10px]">DramaStream Edu © 2024</p>
+      <div className="text-center space-y-2 py-6">
+        <div className="flex items-center justify-center gap-2 opacity-30">
+          <div className="h-[1px] w-8 bg-foreground" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em]">DramaStream Premium v2.5.0</p>
+          <div className="h-[1px] w-8 bg-foreground" />
+        </div>
+        <p className="text-[10px] opacity-20">تطوير DramaStream Edu © 2024 - جميع الحقوق محفوظة</p>
       </div>
+
+      {/* Floating Back Button (Since we removed the header) */}
+      <Link 
+        href="/" 
+        className="fixed bottom-6 right-6 w-14 h-14 bg-primary text-white rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 hover:scale-110 active:scale-95 transition-all z-50 border-4 border-background"
+      >
+        <ChevronRight size={32} />
+      </Link>
     </div>
   );
 }
