@@ -4,7 +4,7 @@ import path from "node:path";
 const LOADER = path.resolve(__dirname, 'src/visual-edits/component-tagger-loader.js');
 
 const nextConfig: NextConfig = {
-  output: 'export',
+  // output: 'export', // Removed to allow API routes to work during development
   images: {
     unoptimized: true,
     remotePatterns: [
