@@ -1,175 +1,203 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Search, GraduationCap, Calendar, BookOpen, FolderOpen, FileText, ArrowLeft, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { 
+  ArrowRight, 
+  Search, 
+  GraduationCap, 
+  Calendar, 
+  BookOpen, 
+  Folder, 
+  FileText,
+  Check,
+  ChevronLeft,
+  ArrowLeft
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-export default function SelectQuestionsPage() {
-  const [semester, setSemester] = useState("term1");
+export default function SelectQuestions() {
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+  const [semester, setSemester] = useState<"first" | "second">("first");
   const [selectedSubject, setSelectedSubject] = useState("math");
+  const [allUnits, setAllUnits] = useState(true);
 
   const subjects = [
-    { id: "math", name: "الرياضيات", icon: "Σ", color: "text-red-500", bg: "bg-red-500/10" },
-    { id: "physics", name: "الفيزياء", icon: "⚗️", color: "text-blue-500", bg: "bg-blue-500/10" },
-    { id: "biology", name: "الأحياء", icon: "🔬", color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { id: "math", name: "الرياضيات", icon: "Σ", color: "from-red-500/20 to-red-600/20", borderColor: "border-red-500/50" },
+    { id: "physics", name: "الفيزياء", icon: "🧪", color: "from-orange-500/20 to-orange-600/20", borderColor: "border-orange-500/50" },
+    { id: "biology", name: "الأحياء", icon: "🔬", color: "from-purple-500/20 to-purple-600/20", borderColor: "border-purple-500/50" },
   ];
 
   return (
-    <div className="space-y-8 py-4 pb-24">
+    <div className="min-h-screen bg-[#0f0505] text-white p-6 pb-32 font-sans" dir="rtl">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
-          <ChevronRight size={24} />
-        </Link>
+      <div className="flex items-center justify-between mb-8">
+        <button onClick={() => router.back()} className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors">
+          <ArrowRight size={24} />
+        </button>
         <h1 className="text-xl font-bold">اختيار الأسئلة</h1>
-        <div className="w-10 h-10" />
+        <div className="w-10" />
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-        <Input 
-          placeholder="ابحث عن درس..." 
-          className="pr-12 h-14 bg-secondary border-none rounded-2xl focus-visible:ring-1 focus-visible:ring-primary/50"
-        />
-      </div>
-
-      {/* Grade Level */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">السنة الدراسية</span>
-          <GraduationCap size={18} className="text-primary" />
+      <div className="space-y-8">
+        {/* Search */}
+        <div className="relative group">
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-red-500 transition-colors" size={20} />
+          <Input 
+            placeholder="ابحث عن درس..." 
+            className="pr-12 h-14 bg-white/5 border-none rounded-2xl text-lg text-right placeholder:text-white/20 focus-visible:ring-1 focus-visible:ring-red-500/50"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-        <Select>
-          <SelectTrigger className="h-16 bg-secondary border-none rounded-2xl text-lg font-medium px-6">
-            <SelectValue placeholder="اختر السنة الدراسية" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="1">الصف الأول الثانوي</SelectItem>
-            <SelectItem value="2">الصف الثاني الثانوي</SelectItem>
-            <SelectItem value="3">الصف الثالث الثانوي</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
 
-      {/* Semester */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">الفصل الدراسي</span>
-          <Calendar size={18} className="text-primary" />
-        </div>
-        <div className="bg-secondary/50 rounded-2xl p-1.5 flex gap-2">
-          <button
-            onClick={() => setSemester("term1")}
-            className={cn(
-              "flex-1 py-4 rounded-xl text-lg font-bold transition-all",
-              semester === "term1" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
-            )}
-          >
-            الترم الأول
-          </button>
-          <button
-            onClick={() => setSemester("term2")}
-            className={cn(
-              "flex-1 py-4 rounded-xl text-lg font-bold transition-all",
-              semester === "term2" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
-            )}
-          >
-            الترم الثاني
-          </button>
-        </div>
-      </div>
-
-      {/* Subject */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Checkbox id="all-subjects" className="rounded-md" />
-            <label htmlFor="all-subjects" className="text-xs text-muted-foreground font-bold">كل المواد</label>
+        {/* Year Selection */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 mb-2">
+            <GraduationCap size={20} className="text-red-500" />
+            <h2 className="font-bold text-lg">السنة الدراسية</h2>
           </div>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <span className="font-bold text-foreground">المادة</span>
-            <BookOpen size={18} className="text-primary" />
+          <div className="relative">
+            <select className="w-full h-14 bg-white/5 border-none rounded-2xl pr-4 pl-10 appearance-none text-right font-medium text-white/70">
+              <option>اختر السنة الدراسية</option>
+              <option>الصف الأول الثانوي</option>
+              <option>الصف الثاني الثانوي</option>
+              <option>الصف الثالث الثانوي</option>
+            </select>
+            <ChevronLeft className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" size={20} />
           </div>
-        </div>
+        </section>
 
-        <div className="grid grid-cols-3 gap-3">
-          {subjects.map((sub) => (
-            <button
-              key={sub.id}
-              onClick={() => setSelectedSubject(sub.id)}
+        {/* Semester Toggle */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Calendar size={20} className="text-red-500" />
+            <h2 className="font-bold text-lg">الفصل الدراسي</h2>
+          </div>
+          <div className="grid grid-cols-2 p-1 bg-white/5 rounded-2xl gap-1">
+            <button 
+              onClick={() => setSemester("first")}
               className={cn(
-                "relative flex flex-col items-center gap-4 p-6 rounded-3xl border-2 transition-all aspect-square justify-center",
-                selectedSubject === sub.id ? "border-primary bg-primary/5 shadow-2xl shadow-primary/10" : "border-transparent bg-secondary/50"
+                "h-12 rounded-xl font-bold transition-all",
+                semester === "first" ? "bg-red-600 text-white shadow-lg" : "text-white/40 hover:text-white/60"
               )}
             >
-              <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-black", sub.bg, sub.color)}>
-                {sub.icon}
-              </div>
-              <span className="text-sm font-bold">{sub.name}</span>
-              {selectedSubject === sub.id && (
-                <div className="absolute top-3 right-3 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                  <Check size={12} className="text-white" />
-                </div>
-              )}
+              الترم الأول
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Unit */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Checkbox id="all-units" defaultChecked className="rounded-md" />
-            <label htmlFor="all-units" className="text-xs text-muted-foreground font-bold">كل الوحدات</label>
+            <button 
+              onClick={() => setSemester("second")}
+              className={cn(
+                "h-12 rounded-xl font-bold transition-all",
+                semester === "second" ? "bg-red-600 text-white shadow-lg" : "text-white/40 hover:text-white/60"
+              )}
+            >
+              الترم الثاني
+            </button>
           </div>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <span className="font-bold text-foreground">الوحدة</span>
-            <FolderOpen size={18} className="text-primary" />
+        </section>
+
+        {/* Subject Selection */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <BookOpen size={20} className="text-red-500" />
+              <h2 className="font-bold text-lg">المادة</h2>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <span className="text-xs text-white/40 font-bold">كل المواد</span>
+              <div className="w-5 h-5 rounded border border-white/20 flex items-center justify-center">
+                {/* Checkbox mock */}
+              </div>
+            </label>
           </div>
-        </div>
-        <Select defaultValue="all">
-          <SelectTrigger className="h-16 bg-secondary border-none rounded-2xl text-lg font-medium px-6">
-            <SelectValue placeholder="تم تحديد كل الوحدات" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">تم تحديد كل الوحدات</SelectItem>
-            <SelectItem value="u1">الوحدة الأولى: الجبر</SelectItem>
-            <SelectItem value="u2">الوحدة الثانية: الهندسة</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+          <div className="grid grid-cols-3 gap-4">
+            {subjects.map((sub) => (
+              <button
+                key={sub.id}
+                onClick={() => setSelectedSubject(sub.id)}
+                className={cn(
+                  "aspect-square rounded-[2rem] border transition-all flex flex-col items-center justify-center gap-2 relative group",
+                  selectedSubject === sub.id 
+                    ? "bg-red-600/10 border-red-600 shadow-[0_0_20px_rgba(220,38,38,0.2)]" 
+                    : "bg-white/5 border-white/5 hover:border-white/10"
+                )}
+              >
+                {selectedSubject === sub.id && (
+                  <div className="absolute top-3 right-3 w-5 h-5 bg-red-600 rounded-full flex items-center justify-center">
+                    <Check size={12} strokeWidth={4} />
+                  </div>
+                )}
+                <div className={cn(
+                  "w-12 h-12 rounded-full flex items-center justify-center text-2xl bg-white/5",
+                  selectedSubject === sub.id && "text-red-500"
+                )}>
+                  <span className="opacity-80">{sub.icon}</span>
+                </div>
+                <span className={cn(
+                  "text-sm font-bold",
+                  selectedSubject === sub.id ? "text-white" : "text-white/40"
+                )}>{sub.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-      {/* Lesson */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">الدرس</span>
-          <FileText size={18} className="text-primary" />
-        </div>
-        <Select>
-          <SelectTrigger className="h-16 bg-secondary border-none rounded-2xl text-lg font-medium px-6">
-            <SelectValue placeholder="اختر الدرس" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="l1">الدرس الأول: مقدمة</SelectItem>
-            <SelectItem value="l2">الدرس الثاني: العمليات</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+        {/* Unit Selection */}
+        <section className="space-y-3 border-t border-white/5 pt-8">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Folder size={20} className="text-red-500" />
+              <h2 className="font-bold text-lg">الوحدة</h2>
+            </div>
+            <button 
+              onClick={() => setAllUnits(!allUnits)}
+              className="flex items-center gap-2"
+            >
+              <span className="text-xs text-white/40 font-bold">كل الوحدات</span>
+              <div className={cn(
+                "w-5 h-5 rounded border flex items-center justify-center transition-colors",
+                allUnits ? "bg-red-600 border-red-600" : "border-white/20"
+              )}>
+                {allUnits && <Check size={12} strokeWidth={4} />}
+              </div>
+            </button>
+          </div>
+          <div className="relative">
+            <select className="w-full h-14 bg-white/5 border-none rounded-2xl pr-4 pl-10 appearance-none text-right font-medium text-white/40">
+              <option>تم تحديد كل الوحدات</option>
+            </select>
+            <ChevronLeft className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" size={20} />
+          </div>
+        </section>
 
-      {/* Start Button */}
-      <Link href="/quiz">
-        <Button className="w-full h-16 rounded-3xl bg-primary text-xl font-black shadow-2xl shadow-primary/20 gap-3 mt-4">
-          <ArrowLeft size={24} />
-          بدء التحدي
+        {/* Lesson Selection */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 mb-2">
+            <FileText size={20} className="text-red-500" />
+            <h2 className="font-bold text-lg">الدرس</h2>
+          </div>
+          <div className="relative">
+            <select className="w-full h-14 bg-white/5 border-none rounded-2xl pr-4 pl-10 appearance-none text-right font-medium text-white/40">
+              <option>اختر الدرس</option>
+            </select>
+            <ChevronLeft className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" size={20} />
+          </div>
+        </section>
+
+        {/* Start Button */}
+        <Button 
+          className="w-full h-16 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xl font-bold flex items-center justify-center gap-4 group"
+          onClick={() => router.push('/multiplayer')}
+        >
+          <span>بدء التحدي</span>
+          <ArrowLeft size={24} className="group-hover:-translate-x-1 transition-transform" />
         </Button>
-      </Link>
+      </div>
     </div>
   );
 }
