@@ -53,19 +53,20 @@ async function init() {
   `);
 
   await client.execute(`
-    CREATE TABLE IF NOT EXISTS user_profile (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL DEFAULT 'سارة',
-      points INTEGER NOT NULL DEFAULT 0,
-      coins INTEGER NOT NULL DEFAULT 100,
-      gems INTEGER NOT NULL DEFAULT 10,
-      streak INTEGER NOT NULL DEFAULT 0,
-      avatar TEXT DEFAULT 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
-      level INTEGER NOT NULL DEFAULT 1,
-      exp INTEGER NOT NULL DEFAULT 0,
-      last_active INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
-    );
-  `);
+      CREATE TABLE IF NOT EXISTS user_profile (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL DEFAULT 'المتسابق',
+        points INTEGER NOT NULL DEFAULT 0,
+        coins INTEGER NOT NULL DEFAULT 100,
+        gems INTEGER NOT NULL DEFAULT 10,
+        streak INTEGER NOT NULL DEFAULT 0,
+        avatar TEXT DEFAULT 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed',
+        level INTEGER NOT NULL DEFAULT 1,
+        exp INTEGER NOT NULL DEFAULT 0,
+        last_active INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
+      );
+    `);
+
 
   await client.execute(`
     CREATE TABLE IF NOT EXISTS app_settings (
