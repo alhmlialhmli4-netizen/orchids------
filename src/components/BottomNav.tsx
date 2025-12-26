@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 export function BottomNav() {
   const pathname = usePathname();
 
-  const navItems = [
-    { href: "/", icon: Home, label: "الرئيسية" },
-    { href: "/reports", icon: BarChart2, label: "التقارير" },
-    { href: "/quiz", icon: Play, label: "لعب", isCenter: true },
-    { href: "/shop", icon: ShoppingBag, label: "المتجر" },
-    { href: "/review", icon: Bug, label: "إبلاغ" },
-  ];
+    const navItems = [
+      { href: "/", icon: Home, label: "الرئيسية" },
+      { href: "/reports", icon: BarChart2, label: "التقارير" },
+      { href: "/select-questions", icon: Play, label: "لعب", isCenter: true },
+      { href: "/store", icon: ShoppingBag, label: "المتجر" },
+      { href: "/review", icon: Bug, label: "مراجعة" },
+    ];
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 px-6 pb-8 pt-4 bg-background/80 backdrop-blur-lg border-t border-white/5">
