@@ -389,13 +389,19 @@ export default function TeacherMode() {
                   {subjects.map(s => <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Input 
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="الموضوع (مثلاً: الجبر)"
-                className="h-11 md:h-12 bg-secondary border-none rounded-xl md:rounded-2xl text-right text-sm"
-              />
-            </div>
+                <Input 
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="الموضوع (مثلاً: الجبر)"
+                  className="h-11 md:h-12 bg-secondary border-none rounded-xl md:rounded-2xl text-right text-sm"
+                />
+                <Input 
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  placeholder="الوحدة (مثلاً: الوحدة الأولى)"
+                  className="h-11 md:h-12 bg-secondary border-none rounded-xl md:rounded-2xl text-right text-sm"
+                />
+              </div>
 
             <div className="bg-secondary/50 rounded-xl md:rounded-2xl p-1 flex">
               <button
