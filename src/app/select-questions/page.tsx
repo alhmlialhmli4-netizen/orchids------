@@ -445,3 +445,16 @@ function SelectionContent() {
     </div>
   );
 }
+
+export default function SelectQuestions() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="text-muted-foreground animate-pulse font-bold">جاري تحميل البيانات...</p>
+      </div>
+    }>
+      <SelectionContent />
+    </Suspense>
+  );
+}
