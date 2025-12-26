@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Flame, Trophy, Play, Settings2, GraduationCap, Zap, ChevronLeft } from "lucide-react";
+import { Search, Flame, Trophy, Play, Settings2, GraduationCap, Zap, ChevronLeft, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -11,6 +11,8 @@ import Link from "next/link";
 export default function Home() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [userData, setUserData] = useState<any>(null);
+  const [reportsData, setReportsData] = useState<any>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -23,8 +25,29 @@ export default function Home() {
         return prev + 2;
       });
     }, 30);
+
+    const fetchData = async () => {
+      try {
+        const [userRes, reportsRes] = await Promise.all([
+          fetch("/api/user"),
+          fetch("/api/reports")
+        ]);
+        const user = await userRes.json();
+        const reports = await reportsRes.json();
+        setUserData(user);
+        setReportsData(reports);
+      } catch (err) {
+        console.error("Failed to fetch home data:", err);
+      }
+    };
+
+    fetchData();
     return () => clearInterval(timer);
   }, []);
+
+  const masteryAvg = reportsData?.mastery?.length 
+    ? Math.round(reportsData.mastery.reduce((acc: number, curr: any) => acc + Number(curr.avgScore), 0) / reportsData.mastery.length)
+    : 0;
 
   return (
     <AnimatePresence mode="wait">
@@ -74,7 +97,7 @@ export default function Home() {
             <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={20} />
             <Input 
               placeholder="ابحث عن درس، مادة، أو مستوى..." 
-              className="pr-12 h-14 bg-secondary border-none rounded-2xl text-lg focus-visible:ring-1 focus-visible:ring-primary/50"
+              className="pr-12 h-14 bg-secondary border-none rounded-2xl text-lg focus-visible:ring-1 focus-visible:ring-primary/50 text-right"
             />
             <button className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-primary/10 rounded-lg text-primary">
               <Settings2 size={18} />
@@ -83,12 +106,12 @@ export default function Home() {
 
           {/* Teacher Mode Banner */}
           <div className="relative overflow-hidden rounded-[2.5rem] bg-card border border-white/5 p-6 flex items-center justify-between group">
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-1">
+            <div className="relative z-10 text-right">
+              <div className="flex items-center gap-2 mb-1 justify-end">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <h3 className="font-bold text-xl">وضع المعلم مفعل</h3>
               </div>
-              <p className="text-sm text-muted-foreground max-w-[200px]">
+              <p className="text-sm text-muted-foreground max-w-[200px] ml-auto">
                 يمكنك الآن إضافة وتعديل أسئلة المنهج
               </p>
               <Link href="/teacher">
@@ -104,60 +127,66 @@ export default function Home() {
 
           {/* Game Modes */}
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-row-reverse">
               <h2 className="text-2xl font-black">أوضاع اللعب</h2>
               <button className="text-primary font-bold text-sm">عرض الكل</button>
             </div>
 
             <div className="grid gap-4">
               {/* Featured Card */}
-              <div className="relative aspect-[16/9] rounded-[2rem] overflow-hidden group cursor-pointer">
-                <img 
-                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1000&auto=format&fit=crop" 
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  alt="Daily Challenge"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0f0505] via-transparent to-transparent" />
-                <div className="absolute bottom-6 right-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-500 text-xs font-bold border border-orange-500/30 mb-2">
-                    <Flame size={14} />
-                    شائع
+              <Link href="/quiz">
+                <div className="relative aspect-[16/9] rounded-[2rem] overflow-hidden group cursor-pointer">
+                  <img 
+                    src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1000&auto=format&fit=crop" 
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    alt="Daily Challenge"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0f0505] via-transparent to-transparent" />
+                  <div className="absolute bottom-6 right-6 text-right">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-500 text-xs font-bold border border-orange-500/30 mb-2">
+                      <Flame size={14} />
+                      شائع
+                    </div>
+                    <h3 className="text-3xl font-black text-white mb-1">التحدي اليومي</h3>
+                    <p className="text-white/70 text-sm">نافس أصدقائك واحصل على نقاط مضاعفة</p>
                   </div>
-                  <h3 className="text-3xl font-black text-white mb-1">التحدي اليومي</h3>
-                  <p className="text-white/70 text-sm">نافس أصدقائك واحصل على نقاط مضاعفة</p>
+                  <button className="absolute bottom-6 left-6 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 group-hover:bg-primary group-hover:border-primary transition-all">
+                    <ChevronLeft size={24} />
+                  </button>
                 </div>
-                <button className="absolute bottom-6 left-6 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 group-hover:bg-primary group-hover:border-primary transition-all">
-                  <ChevronLeft size={24} />
-                </button>
-              </div>
+              </Link>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-card rounded-[2rem] p-6 border border-white/5 space-y-4 relative overflow-hidden group cursor-pointer">
-                  <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors">
-                    <Zap size={24} fill="currentColor" />
+                <Link href="/quiz">
+                  <div className="bg-card rounded-[2rem] p-6 border border-white/5 space-y-4 relative overflow-hidden group cursor-pointer h-full">
+                    <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                      <Zap size={24} fill="currentColor" />
+                    </div>
+                    <div className="text-right">
+                      <h4 className="font-bold text-lg">اختبار سريع</h4>
+                      <p className="text-xs text-muted-foreground">أسئلة عشوائية لمراجعة معلوماتك بسرعة</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">5 دقيقة</span>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-lg">اختبار سريع</h4>
-                    <p className="text-xs text-muted-foreground">أسئلة عشوائية لمراجعة معلوماتك بسرعة</p>
-                  </div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">5 دقيقة</span>
-                </div>
+                </Link>
 
-                <div className="bg-card rounded-[2rem] p-6 border border-white/5 space-y-4 relative overflow-hidden group cursor-pointer">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                    <Trophy size={24} />
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-lg">إتقان المادة</h4>
-                    <div className="space-y-1">
-                      <Progress value={45} className="h-1.5 bg-secondary" />
-                      <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
-                        <span>التقدم: %45</span>
+                <Link href="/reports">
+                  <div className="bg-card rounded-[2rem] p-6 border border-white/5 space-y-4 relative overflow-hidden group cursor-pointer h-full">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                      <Trophy size={24} />
+                    </div>
+                    <div className="space-y-2 text-right">
+                      <h4 className="font-bold text-lg">إتقان المادة</h4>
+                      <div className="space-y-1">
+                        <Progress value={masteryAvg} className="h-1.5 bg-secondary" />
+                        <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
+                          <span>التقدم: %{masteryAvg}</span>
+                        </div>
                       </div>
                     </div>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">إحصائيات كاملة</span>
                   </div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">42 درس</span>
-                </div>
+                </Link>
               </div>
             </div>
           </section>
