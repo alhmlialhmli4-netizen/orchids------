@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-// Fixed imports to resolve ReferenceError
 import { 
   ChevronRight, 
   Palette, 
@@ -181,7 +180,6 @@ export default function SettingsPage() {
         onChange={handleImport}
       />
       
-      {/* Profile Section with Avatar */}
       <div className="flex flex-col items-center gap-6 py-6 bg-card rounded-[2.5rem] border border-border/50 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-primary/10 to-transparent" />
         
@@ -220,7 +218,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-        {/* Themes Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-start gap-2 text-muted-foreground">
             <Palette size={18} className="text-primary" />
@@ -262,7 +259,6 @@ export default function SettingsPage() {
           </div>
         </div>
 
-      {/* Game Settings */}
       <div className="space-y-4">
         <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Gamepad2 size={18} className="text-primary" />
@@ -331,7 +327,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-        {/* Audio Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-start gap-2 text-muted-foreground">
             <Volume2 size={18} className="text-primary" />
@@ -381,8 +376,6 @@ export default function SettingsPage() {
           </div>
         </div>
 
-
-      {/* Data Management */}
       <div className="space-y-4">
         <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Database size={18} className="text-primary" />
@@ -413,7 +406,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Reset */}
       <div className="pt-4">
         <Button 
           variant="ghost" 
@@ -425,7 +417,6 @@ export default function SettingsPage() {
         </Button>
       </div>
 
-      {/* Footer info */}
       <div className="text-center space-y-2 py-6">
         <div className="flex items-center justify-center gap-2 opacity-30">
           <div className="h-[1px] w-8 bg-foreground" />
@@ -435,7 +426,6 @@ export default function SettingsPage() {
         <p className="text-[10px] opacity-20">تطوير DramaStream Edu © 2024 - جميع الحقوق محفوظة</p>
       </div>
 
-      {/* Floating Back Button (Since we removed the header) */}
       <Link 
         href="/" 
         className="fixed bottom-6 right-6 w-14 h-14 bg-primary text-white rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 hover:scale-110 active:scale-95 transition-all z-50 border-4 border-background"
