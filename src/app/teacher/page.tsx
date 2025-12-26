@@ -105,10 +105,10 @@ export default function TeacherMode() {
         tRes.json()
       ]);
 
-      setQuestions(qData);
-      setSubjects(sData);
-      setLevels(lData);
-      setTerms(tData);
+      setQuestions(Array.isArray(qData) ? qData : []);
+      setSubjects(Array.isArray(sData) ? sData : []);
+      setLevels(Array.isArray(lData) ? lData : []);
+      setTerms(Array.isArray(tData) ? tData : []);
 
       if (sData.length > 0 && !selectedSubject) setSelectedSubject(sData[0].id.toString());
       if (lData.length > 0 && !selectedLevel) setSelectedLevel(lData[0].id.toString());
@@ -126,7 +126,7 @@ export default function TeacherMode() {
     const timer = setTimeout(() => {
       fetch(`/api/questions?query=${e.target.value}`)
         .then(res => res.json())
-        .then(data => setQuestions(data));
+        .then(data => setQuestions(Array.isArray(data) ? data : []));
     }, 500);
     return () => clearTimeout(timer);
   };
@@ -167,7 +167,8 @@ export default function TeacherMode() {
         resetForm();
         fetchAllData();
       } else {
-        toast.error("حدث خطأ أثناء الحفظ");
+        const err = await res.json();
+        toast.error(err.error || "حدث خطأ أثناء الحفظ");
       }
     } catch (error) {
       toast.error("خطأ في الاتصال");
@@ -185,12 +186,14 @@ export default function TeacherMode() {
   };
 
   const handleDeleteQuestion = async (id: number) => {
-    if (!confirm("هل أنت متأكد من حذف هذا السؤال؟")) return;
     try {
       const res = await fetch(`/api/questions/${id}`, { method: "DELETE" });
       if (res.ok) {
         toast.success("تم الحذف");
         setQuestions(questions.filter(q => q.id !== id));
+      } else {
+        const err = await res.json();
+        toast.error(err.error || "فشل الحذف");
       }
     } catch (error) {
       toast.error("فشل الحذف");
@@ -206,8 +209,12 @@ export default function TeacherMode() {
     setSelectedTerm(q.termId.toString());
     setTopic(q.topic);
     if (q.options) {
-      const parsedOptions = JSON.parse(q.options);
-      if (q.type === 'mcq') setOptions(parsedOptions);
+      try {
+        const parsedOptions = JSON.parse(q.options);
+        if (q.type === 'mcq') setOptions(parsedOptions);
+      } catch (e) {
+        setOptions(["", "", "", ""]);
+      }
     }
     setSelectedCorrect(parseInt(q.correctAnswer));
     setActiveTab("questions");
@@ -225,7 +232,10 @@ export default function TeacherMode() {
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newItemName, icon: type === 'subjects' ? newItemIcon : undefined })
+        body: JSON.stringify({ 
+          name: newItemName, 
+          icon: type === 'subjects' ? newItemIcon : undefined 
+        })
       });
       
       if (res.ok) {
@@ -245,7 +255,6 @@ export default function TeacherMode() {
   };
 
   const handleDeleteMetadata = async (type: "subjects" | "academic-levels" | "terms", id: number) => {
-    if (!confirm("هل أنت متأكد من حذف هذا التصنيف؟")) return;
     try {
       const res = await fetch(`/api/${type}/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -570,18 +579,21 @@ export default function TeacherMode() {
                   إدارة المواد (المواد الدراسية)
                 </h3>
                 {editingMetadata?.type === 'subjects' && (
-                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">
+                    <X size={14} className="ml-1" />
+                    إلغاء التعديل
+                  </Button>
                 )}
               </div>
               <div className="space-y-3">
-                <div className="flex gap-2">
-                  <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto max-w-[200px]">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto">
                     {EMOJI_OPTIONS.map(emoji => (
                       <button 
                         key={emoji} 
                         onClick={() => setNewItemIcon(emoji)}
                         className={cn(
-                          "w-8 h-8 flex items-center justify-center rounded-lg text-lg transition-all",
+                          "w-10 h-10 flex items-center justify-center rounded-lg text-xl transition-all shrink-0",
                           newItemIcon === emoji ? "bg-primary shadow-inner" : "hover:bg-white/5"
                         )}
                       >
@@ -589,15 +601,17 @@ export default function TeacherMode() {
                       </button>
                     ))}
                   </div>
-                  <Input 
-                    value={newItemName}
-                    onChange={(e) => setNewItemName(e.target.value)}
-                    placeholder="اسم المادة..." 
-                    className="h-12 bg-secondary border-none rounded-xl text-right flex-1" 
-                  />
-                  <Button onClick={() => handleAddOrEditMetadata("subjects")} disabled={submitting} className="h-12 px-6 rounded-xl bg-primary font-bold">
-                    {editingMetadata?.type === 'subjects' ? 'حفظ' : 'إضافة'}
-                  </Button>
+                  <div className="flex flex-1 gap-2">
+                    <Input 
+                      value={newItemName}
+                      onChange={(e) => setNewItemName(e.target.value)}
+                      placeholder="اسم المادة..." 
+                      className="h-12 bg-secondary border-none rounded-xl text-right flex-1" 
+                    />
+                    <Button onClick={() => handleAddOrEditMetadata("subjects")} disabled={submitting} className="h-12 px-6 rounded-xl bg-primary font-bold">
+                      {editingMetadata?.type === 'subjects' ? 'حفظ' : 'إضافة'}
+                    </Button>
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
@@ -635,7 +649,10 @@ export default function TeacherMode() {
                   إدارة المراحل الدراسية
                 </h3>
                 {editingMetadata?.type === 'academic-levels' && (
-                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">
+                     <X size={14} className="ml-1" />
+                     إلغاء التعديل
+                  </Button>
                 )}
               </div>
               <div className="flex gap-2">
@@ -683,7 +700,10 @@ export default function TeacherMode() {
                   إدارة الفصول الدراسية
                 </h3>
                 {editingMetadata?.type === 'terms' && (
-                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">
+                     <X size={14} className="ml-1" />
+                     إلغاء التعديل
+                  </Button>
                 )}
               </div>
               <div className="flex gap-2">
