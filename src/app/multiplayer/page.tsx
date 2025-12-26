@@ -86,7 +86,7 @@ function MultiplayerContent() {
       setPeer(newPeer);
     });
 
-    newPeer.on("error", (err) => {
+    newPeer.on("error", (err: any) => {
       console.error("PeerJS error:", err);
       if (err.type === "unavailable-id") {
         const fallbackId = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -337,7 +337,7 @@ function MultiplayerContent() {
 
           <div className="flex flex-col items-center gap-2">
             <Badge variant="outline" className="rounded-full px-4 py-1 border-primary/20 bg-primary/10 text-primary font-black uppercase tracking-widest text-[10px]">
-              {modes.find(m => m.id === selectedMode)?.name}
+              {modes.find((m: any) => m.id === selectedMode)?.name}
             </Badge>
             <div className="text-3xl font-black italic opacity-20">VS</div>
             <div className="flex items-center gap-2 text-orange-500 font-bold">
