@@ -55,16 +55,40 @@ export default function QuizPage() {
     }
   };
 
-  useEffect(() => {
-    if (timeLeft > 0 && !quizFinished && !loading && questions.length > 0) {
-      const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-      return () => clearInterval(timer);
-    } else if (timeLeft === 0 && !quizFinished) {
-      handleNext();
-    }
-  }, [timeLeft, quizFinished, loading, questions]);
+    useEffect(() => {
+      if (timeLeft > 0 && !quizFinished && !loading && questions.length > 0 && !isTimeFrozen) {
+        const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+        return () => clearInterval(timer);
+      } else if (timeLeft === 0 && !quizFinished) {
+        handleNext();
+      }
+    }, [timeLeft, quizFinished, loading, questions, isTimeFrozen]);
 
-  const handleNext = async () => {
+    const useFreezeTime = async () => {
+      const freezeBoost = userPurchases.find(p => p.itemName === "تجميد الوقت");
+      if (!freezeBoost) {
+        toast.error("ليس لديك تعزيز تجميد الوقت!");
+        return;
+      }
+
+      try {
+        setIsTimeFrozen(true);
+        // Remove from DB
+        await fetch(`/api/purchases/${freezeBoost.id}`, { method: "DELETE" });
+        // Update local state
+        setUserPurchases(prev => prev.filter(p => p.id !== freezeBoost.id));
+        toast.success("تم تجميد الوقت لمدة ١٠ ثوانٍ!");
+        
+        setTimeout(() => {
+          setIsTimeFrozen(false);
+          toast.info("انتهى تجميد الوقت!");
+        }, 10000);
+      } catch (err) {
+        console.error("Failed to use boost:", err);
+      }
+    };
+  
+    const handleNext = async () => {
     const currentQuestion = questions[currentIdx];
     const isCorrect = selectedOption === currentQuestion.correctAnswer;
     
