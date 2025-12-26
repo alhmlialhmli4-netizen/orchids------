@@ -97,28 +97,38 @@ export default function TeacherMode() {
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [qRes, sRes, lRes, tRes] = await Promise.all([
-        fetch("/api/questions"),
-        fetch("/api/subjects"),
-        fetch("/api/academic-levels"),
-        fetch("/api/terms")
-      ]);
+      const endpoints = [
+        { key: "questions", url: "/api/questions" },
+        { key: "subjects", url: "/api/subjects" },
+        { key: "levels", url: "/api/academic-levels" },
+        { key: "terms", url: "/api/terms" }
+      ];
 
-      const [qData, sData, lData, tData] = await Promise.all([
-        qRes.json(),
-        sRes.json(),
-        lRes.json(),
-        tRes.json()
-      ]);
+      const results = await Promise.all(
+        endpoints.map(async (e) => {
+          try {
+            const res = await fetch(e.url);
+            if (!res.ok) return [];
+            const contentType = res.headers.get("content-type");
+            if (!contentType || !contentType.includes("application/json")) return [];
+            return await res.json();
+          } catch (err) {
+            console.error(`Error fetching ${e.key}:`, err);
+            return [];
+          }
+        })
+      );
+
+      const [qData, sData, lData, tData] = results;
 
       setQuestions(Array.isArray(qData) ? qData : []);
       setSubjects(Array.isArray(sData) ? sData : []);
       setLevels(Array.isArray(lData) ? lData : []);
       setTerms(Array.isArray(tData) ? tData : []);
 
-      if (sData.length > 0 && !selectedSubject) setSelectedSubject(sData[0].id.toString());
-      if (lData.length > 0 && !selectedLevel) setSelectedLevel(lData[0].id.toString());
-      if (tData.length > 0 && !selectedTerm) setSelectedTerm(tData[0].id.toString());
+      if (sData?.length > 0 && !selectedSubject) setSelectedSubject(sData[0].id.toString());
+      if (lData?.length > 0 && !selectedLevel) setSelectedLevel(lData[0].id.toString());
+      if (tData?.length > 0 && !selectedTerm) setSelectedTerm(tData[0].id.toString());
 
     } catch (error) {
       toast.error("فشل في تحميل البيانات");
@@ -129,10 +139,17 @@ export default function TeacherMode() {
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    const timer = setTimeout(() => {
-      fetch(`/api/questions?query=${e.target.value}`)
-        .then(res => res.json())
-        .then(data => setQuestions(Array.isArray(data) ? data : []));
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/questions?query=${e.target.value}`);
+        if (!res.ok) return;
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) return;
+        const data = await res.json();
+        setQuestions(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Search error:", err);
+      }
     }, 500);
     return () => clearTimeout(timer);
   };
