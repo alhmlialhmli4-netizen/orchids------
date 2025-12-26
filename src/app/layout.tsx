@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className={`${cairo.variable} font-sans antialiased`}>
             <ThemeProvider
               attribute="class"
               defaultTheme="dark-red"
