@@ -21,6 +21,7 @@ export async function GET(request: Request) {
         unit: questions.unit,
         options: questions.options,
         correctAnswer: questions.correctAnswer,
+        imageUrl: questions.imageUrl,
         status: questions.status,
         createdAt: questions.createdAt,
         subjectId: questions.subjectId,
