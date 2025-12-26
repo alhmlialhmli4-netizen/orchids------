@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Flame, Trophy, Play, Settings2, GraduationCap, Zap, ChevronLeft, Loader2, ShoppingBag } from "lucide-react";
+import { Search, Flame, Trophy, Play, Settings2, GraduationCap, Zap, ChevronLeft, Loader2, ShoppingBag, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
