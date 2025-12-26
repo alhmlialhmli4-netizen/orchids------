@@ -164,6 +164,7 @@ export default function TeacherMode() {
             termId: selectedTerm,
             topic: topic || "عام",
             unit: unit || "الوحدة الأولى",
+            imageUrl,
             options: questionType === "mcq" ? options : ["صح", "خطأ"],
             correctAnswer: selectedCorrect.toString(),
           }),
