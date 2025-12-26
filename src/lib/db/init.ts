@@ -20,6 +20,71 @@ async function init() {
       created_at INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
     );
   `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS user_profile (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL DEFAULT 'سارة',
+      points INTEGER NOT NULL DEFAULT 0,
+      streak INTEGER NOT NULL DEFAULT 0,
+      avatar TEXT DEFAULT 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
+      level INTEGER NOT NULL DEFAULT 1,
+      exp INTEGER NOT NULL DEFAULT 0,
+      last_active INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      theme TEXT NOT NULL DEFAULT 'default',
+      notifications_enabled INTEGER DEFAULT 1,
+      sound_enabled INTEGER DEFAULT 1,
+      language TEXT DEFAULT 'ar'
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS quiz_attempts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      subject TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      total_questions INTEGER NOT NULL,
+      points_earned INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      icon TEXT DEFAULT '📝',
+      created_at INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
+    );
+  `);
+
+  // Initialize default user and settings if they don't exist
+  const userCount = await client.execute("SELECT COUNT(*) as count FROM user_profile");
+  if (Number(userCount.rows[0].count) === 0) {
+    await client.execute(`
+      INSERT INTO user_profile (username, points, streak, level, exp) 
+      VALUES ('سارة', 12400, 12, 5, 2500)
+    `);
+  }
+
+  const settingsCount = await client.execute("SELECT COUNT(*) as count FROM app_settings");
+  if (Number(settingsCount.rows[0].count) === 0) {
+    await client.execute(`
+      INSERT INTO app_settings (theme, notifications_enabled, sound_enabled) 
+      VALUES ('default', 1, 1)
+    `);
+  }
+
+  // Add dummy quiz attempts if empty
+  const quizCount = await client.execute("SELECT COUNT(*) as count FROM quiz_attempts");
+  if (Number(quizCount.rows[0].count) === 0) {
+    await client.execute(`
+      INSERT INTO quiz_attempts (subject, score, total_questions, points_earned, type, icon) 
+      VALUES 
+      ('الأحياء', 95, 10, 150, 'win', '🧬'),
+      ('أساسيات الهندسة', 40, 5, 20, 'loss', '📐')
+    `);
+  }
+
   console.log("Database initialized");
 }
 
