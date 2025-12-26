@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { 
   Users, 
   Zap, 
@@ -29,7 +30,8 @@ import { cn } from "@/lib/utils";
 
 type Mode = "duel" | "speed" | "coop" | "king" | "deathmatch";
 
-export default function MultiplayerPage() {
+function MultiplayerContent() {
+  const searchParams = useSearchParams();
   const [peer, setPeer] = useState<Peer | null>(null);
   const [peerId, setPeerId] = useState<string>("");
   const [targetId, setTargetId] = useState<string>("");
@@ -37,11 +39,33 @@ export default function MultiplayerPage() {
   const [gameState, setGameState] = useState<"lobby" | "hosting" | "joining" | "playing" | "finished">("lobby");
   const [selectedMode, setSelectedMode] = useState<Mode>("duel");
   const [score, setScore] = useState({ me: 0, opponent: 0 });
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState<any>(null);
   const [opponentName, setOpponentName] = useState("المنافس");
 
   useEffect(() => {
-    // Generate a random 6-character room code
+    const fetchQuestions = async () => {
+      try {
+        const subject = searchParams.get("subject");
+        const term = searchParams.get("term");
+        const url = new URL("/api/questions", window.location.origin);
+        if (subject) url.searchParams.append("subject", subject);
+        if (term) url.searchParams.append("term", term);
+        
+        const res = await fetch(url.toString());
+        const data = await res.json();
+        setQuestions(data);
+        if (data.length > 0) {
+          setCurrentQuestion(data[0]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch questions:", err);
+      }
+    };
+
+    fetchQuestions();
+
     const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const newPeer = new Peer(roomCode);
     
@@ -53,7 +77,6 @@ export default function MultiplayerPage() {
     newPeer.on("error", (err) => {
       console.error("PeerJS error:", err);
       if (err.type === "unavailable-id") {
-        // If ID is taken, try again with a different one
         const fallbackId = Math.random().toString(36).substring(2, 8).toUpperCase();
         const fallbackPeer = new Peer(fallbackId);
         fallbackPeer.on("open", (id) => {
@@ -72,16 +95,26 @@ export default function MultiplayerPage() {
       setGameState("playing");
       toast.success("تم اتصال اللاعب الآخر!");
       setupConnection(conn);
+      // Wait for connection to open before sending questions
+      conn.on("open", () => {
+        conn.send({ type: "init_game", questions, mode: selectedMode });
+      });
     });
 
     return () => {
       if (newPeer) newPeer.destroy();
     };
-  }, []);
+  }, []); // Run once on mount
+
+  // Sync questions when hosting and player connects
+  useEffect(() => {
+    if (connection && gameState === "playing" && questions.length > 0) {
+      connection.send({ type: "init_game", questions, mode: selectedMode });
+    }
+  }, [connection, gameState, questions, selectedMode]);
 
   const handleCopyCode = async () => {
     try {
-      // Check if navigator.clipboard is available and in a secure context
       if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(peerId);
         toast.success("تم نسخ الرمز!");
@@ -89,11 +122,9 @@ export default function MultiplayerPage() {
         throw new Error("Clipboard API unavailable");
       }
     } catch (err) {
-      // Robust Fallback: create a temporary textarea for document.execCommand
       try {
         const textArea = document.createElement("textarea");
         textArea.value = peerId;
-        // Position off-screen
         textArea.style.position = "fixed";
         textArea.style.left = "-9999px";
         textArea.style.top = "0";
@@ -115,13 +146,16 @@ export default function MultiplayerPage() {
 
   const setupConnection = (conn: any) => {
     conn.on("data", (data: any) => {
-      if (data.type === "question") {
-        setCurrentQuestion(data.question);
+      if (data.type === "init_game") {
+        setQuestions(data.questions);
+        setCurrentQuestion(data.questions[0]);
+        setSelectedMode(data.mode);
         setGameState("playing");
       } else if (data.type === "score_update") {
         setScore(prev => ({ ...prev, opponent: data.score }));
-      } else if (data.type === "mode_select") {
-        setSelectedMode(data.mode);
+      } else if (data.type === "next_question") {
+        setCurrentQuestionIndex(data.index);
+        setCurrentQuestion(questions[data.index]);
       }
     });
 
@@ -139,7 +173,6 @@ export default function MultiplayerPage() {
     conn.on("open", () => {
       setGameState("playing");
       toast.success("تم الاتصال بنجاح!");
-      conn.send({ type: "mode_select", mode: selectedMode });
     });
   };
 
@@ -151,18 +184,40 @@ export default function MultiplayerPage() {
     { id: "deathmatch", name: "المباراة القاتلة", icon: <ShieldAlert />, desc: "الخطأ يعني خسارة 'الأرواح': آخر من يبقى يفوز", color: "text-red-500", bg: "bg-red-500/10" },
   ];
 
-  const handleAnswer = (correct: boolean) => {
-    const points = correct ? 10 : 0;
+  const handleAnswer = (answer: string) => {
+    const isCorrect = answer === currentQuestion?.correctAnswer;
+    const points = isCorrect ? 10 : 0;
     const newScore = score.me + points;
     setScore(prev => ({ ...prev, me: newScore }));
+    
     if (connection) {
       connection.send({ type: "score_update", score: newScore });
     }
+
+    if (isCorrect) {
+      toast.success("إجابة صحيحة! +١٠ نقاط");
+    } else {
+      toast.error("إجابة خاطئة!");
+    }
+
+    // Move to next question after 1.5s
+    setTimeout(() => {
+      const nextIndex = currentQuestionIndex + 1;
+      if (questions && nextIndex < questions.length) {
+        setCurrentQuestionIndex(nextIndex);
+        setCurrentQuestion(questions[nextIndex]);
+        if (connection) {
+          connection.send({ type: "next_question", index: nextIndex });
+        }
+      } else {
+        setGameState("finished");
+      }
+    }, 1500);
   };
 
   if (gameState === "lobby") {
     return (
-      <div className="space-y-8 py-4 pb-32">
+      <div className="space-y-8 py-4 pb-32" dir="rtl">
         <div className="flex items-center justify-between">
           <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
             <ChevronRight size={24} />
@@ -226,7 +281,7 @@ export default function MultiplayerPage() {
 
   if (gameState === "hosting") {
     return (
-      <div className="space-y-8 py-4 text-center">
+      <div className="space-y-8 py-4 text-center" dir="rtl">
         <div className="flex items-center justify-between">
           <button onClick={() => setGameState("lobby")} className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
             <ChevronRight size={24} />
@@ -265,7 +320,7 @@ export default function MultiplayerPage() {
 
   if (gameState === "joining") {
     return (
-      <div className="space-y-8 py-4 text-center">
+      <div className="space-y-8 py-4 text-center" dir="rtl">
         <div className="flex items-center justify-between">
           <button onClick={() => setGameState("lobby")} className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
             <ChevronRight size={24} />
@@ -307,8 +362,10 @@ export default function MultiplayerPage() {
   }
 
   if (gameState === "playing") {
+    const options = currentQuestion?.options ? JSON.parse(currentQuestion.options) : [];
+
     return (
-      <div className="space-y-8 py-4">
+      <div className="space-y-8 py-4" dir="rtl">
         {/* Battle Header */}
         <div className="flex items-center justify-between bg-card p-4 rounded-[2rem] border border-white/5 relative overflow-hidden">
           <div className="absolute inset-0 bg-primary/5 -z-10" />
@@ -326,7 +383,7 @@ export default function MultiplayerPage() {
             <div className="text-3xl font-black italic opacity-20">VS</div>
             <div className="flex items-center gap-2 text-orange-500 font-bold">
               <Timer size={18} className="animate-pulse" />
-              <span>01:45</span>
+              <span>{questions.length - currentQuestionIndex} سؤال متبقي</span>
             </div>
           </div>
 
@@ -339,30 +396,64 @@ export default function MultiplayerPage() {
 
         {/* Question Area */}
         <div className="bg-card rounded-[2.5rem] p-8 border border-white/5 space-y-8 min-h-[400px] flex flex-col justify-center text-center">
-          <h2 className="text-2xl font-black leading-tight">ما هي عاصمة الدولة العثمانية قبل فتح القسطنطينية؟</h2>
+          <h2 className="text-2xl font-black leading-tight">{currentQuestion?.text || "جاري تحميل السؤال..."}</h2>
           
           <div className="grid gap-4 mt-8">
-            <Button onClick={() => handleAnswer(false)} variant="secondary" className="h-16 rounded-2xl text-lg font-bold hover:bg-red-500/10 hover:border-red-500/20 transition-all">بورصة</Button>
-            <Button onClick={() => handleAnswer(true)} variant="secondary" className="h-16 rounded-2xl text-lg font-bold border-2 border-primary/20 bg-primary/5">أدرنة</Button>
-            <Button onClick={() => handleAnswer(false)} variant="secondary" className="h-16 rounded-2xl text-lg font-bold">قونية</Button>
-            <Button onClick={() => handleAnswer(false)} variant="secondary" className="h-16 rounded-2xl text-lg font-bold">أنقرة</Button>
-          </div>
-        </div>
-
-        {/* Action Logs */}
-        <div className="bg-secondary/30 rounded-2xl p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-             <CheckCircle2 size={14} className="text-emerald-500" />
-             أجبت بشكل صحيح!
-          </div>
-          <div className="flex items-center gap-2 text-xs font-bold text-red-500">
-             المنافس أخطأ في الإجابة
-             <XCircle size={14} />
+            {options.map((option: string, i: number) => (
+              <Button 
+                key={i}
+                onClick={() => handleAnswer(option)} 
+                variant="secondary" 
+                className="h-16 rounded-2xl text-lg font-bold hover:bg-primary/10 hover:border-primary/20 transition-all"
+              >
+                {option}
+              </Button>
+            ))}
           </div>
         </div>
       </div>
     );
   }
 
+  if (gameState === "finished") {
+    const win = score.me > score.opponent;
+    const tie = score.me === score.opponent;
+
+    return (
+      <div className="space-y-8 py-12 text-center" dir="rtl">
+        <div className="w-32 h-32 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-6xl">
+          {win ? "🏆" : tie ? "🤝" : "💔"}
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-4xl font-black">{win ? "فوز مستحق!" : tie ? "تعادل عادل" : "هارد لك!"}</h1>
+          <p className="text-muted-foreground">{win ? "لقد سحقت منافسك بالمعرفة" : "كانت مواجهة قوية جداً"}</p>
+        </div>
+        
+        <div className="bg-card p-8 rounded-[2.5rem] border border-white/5 grid grid-cols-2 gap-8 max-w-sm mx-auto">
+          <div className="text-center">
+            <p className="text-sm font-bold text-muted-foreground mb-1">نقاطك</p>
+            <p className="text-4xl font-black text-primary">{score.me}</p>
+          </div>
+          <div className="text-center">
+            <p className="text-sm font-bold text-muted-foreground mb-1">المنافس</p>
+            <p className="text-4xl font-black text-red-500">{score.opponent}</p>
+          </div>
+        </div>
+
+        <Link href="/">
+          <Button className="h-16 px-12 rounded-2xl text-xl font-black mt-8">العودة للرئيسية</Button>
+        </Link>
+      </div>
+    );
+  }
+
   return null;
+}
+
+export default function MultiplayerPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin text-primary" size={48} /></div>}>
+      <MultiplayerContent />
+    </Suspense>
+  );
 }
