@@ -17,6 +17,17 @@ export const questions = sqliteTable("questions", {
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
+export const purchasedItems = sqliteTable("purchased_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").references(() => userProfile.id),
+  itemId: text("item_id").notNull(),
+  itemName: text("item_name").notNull(),
+  type: text("type").notNull(), // 'boost', 'avatar', 'theme', etc.
+  quantity: integer("quantity").default(1),
+  expiresAt: integer("expires_at", { mode: "timestamp" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+});
+
 export const subjects = sqliteTable("subjects", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
