@@ -632,8 +632,18 @@ export default function TeacherMode() {
               </div>
               <div className="grid grid-cols-2 gap-2 mt-4">
                 {terms.map(t => (
-                  <div key={t.id} className="p-3 rounded-xl bg-secondary/50 font-bold">
-                    {t.name}
+                  <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                    <div className="flex items-center gap-2">
+                      {!t.isSystem && (
+                        <button onClick={() => handleDeleteMetadata("terms", t.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 opacity-0 group-hover:opacity-100 transition-all">
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                    <span className="font-bold flex items-center gap-2">
+                      {t.name}
+                      {t.isSystem && <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />}
+                    </span>
                   </div>
                 ))}
               </div>
