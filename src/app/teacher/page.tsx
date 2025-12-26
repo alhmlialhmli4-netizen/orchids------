@@ -442,23 +442,23 @@ export default function TeacherMode() {
             </div>
             <div className="space-y-4">
               {loading ? <div className="flex flex-col items-center py-20 gap-4"><Loader2 className="w-10 h-10 animate-spin text-primary" /><span className="font-bold">جاري التحميل...</span></div> : questions.map((q) => (
-                <div key={q.id} className="bg-card border border-white/5 rounded-[2rem] p-5 space-y-5 hover:border-primary/30 transition-all shadow-sm">
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="flex flex-col gap-2">
+                <div key={q.id} className="bg-card border border-white/5 rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 space-y-5 hover:border-primary/30 transition-all shadow-sm overflow-hidden">
+                  <div className="flex items-start justify-between gap-4 md:gap-6">
+                    <div className="flex flex-col gap-2 shrink-0">
                       {!q.isSystem && (
                         <>
-                          <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all"><Edit2 size={18} /></button>
-                          <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all"><Trash2 size={18} /></button>
+                          <button onClick={() => handleEditQuestion(q)} className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all"><Edit2 size={18} /></button>
+                          <button onClick={() => handleDeleteQuestion(q.id)} className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all"><Trash2 size={18} /></button>
                         </>
                       )}
                     </div>
-                    <div className="flex-1 text-right">
+                    <div className="flex-1 text-right min-w-0">
                       <div className="flex items-center justify-end gap-2 mb-2">
                          {q.isSystem && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500">نظامي</span>}
                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">{q.type === 'mcq' ? 'اختيار من متعدد' : 'صح/خطأ'}</span>
                       </div>
                       {q.imageUrl && <div className="mb-3 rounded-xl overflow-hidden border border-white/5 bg-secondary/30 aspect-video max-w-sm ml-auto"><img src={q.imageUrl} alt="Question" className="w-full h-full object-contain" /></div>}
-                      <p className="text-lg font-bold leading-relaxed">{q.text}</p>
+                      <p className="text-base md:text-lg font-bold leading-relaxed break-words">{q.text}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-white/5">
