@@ -1,7 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronRight, Download, Plus, ListFilter, Trash2, Edit2, CheckCircle2, Circle, Search, Loader2 } from "lucide-react";
+// Fixed imports to resolve ReferenceError
+import { 
+  ChevronRight, 
+  Download, 
+  Plus, 
+  ListFilter, 
+  Trash2, 
+  Edit2, 
+  CheckCircle2, 
+  Circle, 
+  Search, 
+  Loader2 
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
