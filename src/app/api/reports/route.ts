@@ -22,12 +22,31 @@ export async function GET() {
       streak: 0, 
       avatar: "", 
       level: 1,
+      exp: 0,
       coins: 0,
       gems: 0
     };
 
+    // Level progression logic
+    const currentLevel = userData.level;
+    const currentExp = userData.exp;
+    const expInCurrentLevel = currentExp % 500;
+    const expNeededForNextLevel = 500;
+    const progressToNextLevel = Math.round((expInCurrentLevel / expNeededForNextLevel) * 100);
+
+    // Rank logic
+    const ranks = ["مبتدئ", "مستكشف", "بارع", "خبير", "نخبة", "أستاذ", "أسطورة"];
+    const rankIndex = Math.min(Math.floor((currentLevel - 1) / 5), ranks.length - 1);
+    const rankName = ranks[rankIndex];
+
     return NextResponse.json({
-      user: userData,
+      user: {
+        ...userData,
+        rankName,
+        progressToNextLevel,
+        expInCurrentLevel,
+        expNeededForNextLevel
+      },
       recentActivity: attempts,
       mastery: mastery
     });
