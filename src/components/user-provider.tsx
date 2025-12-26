@@ -43,67 +43,65 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [loading, setLoading] = useState(true);
 
-    const refreshUser = useCallback(async () => {
-      try {
-        const res = await fetch("/api/user", { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        const contentType = res.headers.get("content-type");
-        if (!contentType || !contentType.includes("application/json")) {
-          const text = await res.text();
-          console.error("Non-JSON response:", text.substring(0, 100));
-          throw new Error("Received non-JSON response from /api/user");
-        }
-        const data = await res.json();
-        if (data && !data.error) {
-          setUser(data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch user:", err instanceof Error ? err.message : err);
+  // Initialize from cache
+  useEffect(() => {
+    const cachedUser = localStorage.getItem("user_cache");
+    const cachedSettings = localStorage.getItem("settings_cache");
+    if (cachedUser) {
+      setUser(JSON.parse(cachedUser));
+      setLoading(false);
+    }
+    if (cachedSettings) setSettings(JSON.parse(cachedSettings));
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await fetch("/api/user", { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const data = await res.json();
+      if (data && !data.error) {
+        setUser(data);
+        localStorage.setItem("user_cache", JSON.stringify(data));
       }
-    }, []);
+    } catch (err) {
+      console.error("Failed to fetch user:", err instanceof Error ? err.message : err);
+    }
+  }, []);
 
-    const refreshSettings = useCallback(async () => {
-      try {
-        const res = await fetch("/api/settings", { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        const contentType = res.headers.get("content-type");
-        if (!contentType || !contentType.includes("application/json")) {
-          throw new Error("Received non-JSON response from /api/settings");
-        }
-        const data = await res.json();
-        if (data && !data.error) {
-          setSettings(data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch settings:", err instanceof Error ? err.message : err);
+  const refreshSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/settings", { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const data = await res.json();
+      if (data && !data.error) {
+        setSettings(data);
+        localStorage.setItem("settings_cache", JSON.stringify(data));
       }
-    }, []);
+    } catch (err) {
+      console.error("Failed to fetch settings:", err instanceof Error ? err.message : err);
+    }
+  }, []);
 
-    useEffect(() => {
-      const init = async () => {
-        // Set a safety timeout to ensure loading is set to false even if requests hang
-        const timeoutId = setTimeout(() => {
-          setLoading(false);
-        }, 3000); // 3 seconds timeout
+  useEffect(() => {
+    const init = async () => {
+      try {
+        await Promise.all([refreshUser(), refreshSettings()]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    init();
 
-        try {
-          await Promise.all([refreshUser(), refreshSettings()]);
-        } finally {
-          clearTimeout(timeoutId);
-          setLoading(false);
-        }
-      };
-      init();
-
-
-    // Polling every 30 seconds instead of 5 to reduce load
     const interval = setInterval(refreshUser, 30000);
     return () => clearInterval(interval);
   }, [refreshUser, refreshSettings]);
 
   const updateUser = async (updates: Partial<UserData>) => {
-    // Optimistic update
-    if (user) setUser({ ...user, ...updates });
+    const optimisticUser = user ? { ...user, ...updates } : null;
+    if (optimisticUser) {
+      setUser(optimisticUser);
+      localStorage.setItem("user_cache", JSON.stringify(optimisticUser));
+    }
     try {
       const res = await fetch("/api/user", {
         method: "PATCH",
@@ -111,16 +109,22 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify(updates),
       });
       const data = await res.json();
-      if (data && !data.error) setUser(data);
+      if (data && !data.error) {
+        setUser(data);
+        localStorage.setItem("user_cache", JSON.stringify(data));
+      }
     } catch (err) {
       console.error("Failed to update user:", err);
-      refreshUser(); // Revert on error
+      refreshUser();
     }
   };
 
   const updateSettings = async (updates: Partial<AppSettings>) => {
-    // Optimistic update
-    if (settings) setSettings({ ...settings, ...updates });
+    const optimisticSettings = settings ? { ...settings, ...updates } : null;
+    if (optimisticSettings) {
+      setSettings(optimisticSettings);
+      localStorage.setItem("settings_cache", JSON.stringify(optimisticSettings));
+    }
     try {
       const res = await fetch("/api/settings", {
         method: "PATCH",
@@ -128,10 +132,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify(updates),
       });
       const data = await res.json();
-      if (data && !data.error) setSettings(data);
+      if (data && !data.error) {
+        setSettings(data);
+        localStorage.setItem("settings_cache", JSON.stringify(data));
+      }
     } catch (err) {
       console.error("Failed to update settings:", err);
-      refreshSettings(); // Revert on error
+      refreshSettings();
     }
   };
 
