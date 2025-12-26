@@ -477,15 +477,29 @@ export default function TeacherMode() {
                   <div key={q.id} className="bg-card border border-white/5 rounded-[2rem] p-5 space-y-5 hover:border-primary/30 transition-all group shadow-sm">
                     <div className="flex items-start justify-between gap-6">
                       <div className="flex flex-col gap-3">
-                        <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm">
-                          <Trash2 size={18} />
-                        </button>
-                        <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
-                          <Edit2 size={18} />
-                        </button>
+                        {!q.isSystem && (
+                          <>
+                            <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm">
+                              <Trash2 size={18} />
+                            </button>
+                            <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
+                              <Edit2 size={18} />
+                            </button>
+                          </>
+                        )}
+                        {q.isSystem && (
+                          <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary text-muted-foreground/50 cursor-not-allowed">
+                            <Settings2 size={18} />
+                          </div>
+                        )}
                       </div>
                       <div className="flex-1 text-right">
                         <div className="flex items-center justify-end gap-2 mb-2">
+                           {q.isSystem && (
+                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500">
+                               نظامي
+                             </span>
+                           )}
                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">
                             {q.type === 'mcq' ? 'اختيار من متعدد' : 'صح/خطأ'}
                            </span>
