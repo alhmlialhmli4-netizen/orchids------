@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cairo } from "next/font/google";
 import "./globals.css";
 import VisualEditsMessenger from "../visual-edits/VisualEditsMessenger";
 import ErrorReporter from "@/components/ErrorReporter";
@@ -7,6 +8,12 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { MainLayout } from "@/components/MainLayout";
 
 import { Toaster } from "@/components/ui/sonner";
+
+const cairo = Cairo({
+  subsets: ["arabic"],
+  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-cairo",
+});
 
 export const metadata: Metadata = {
   title: "Create Next App",
