@@ -65,17 +65,18 @@ export const AppHeader = memo(function AppHeader({ user, loading }: AppHeaderPro
             )}
           </div>
         </div>
-        <div className="flex gap-2">
-          <button className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
-            <Bell size={22} />
-          </button>
-          <Link href="/settings" className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
-            <Settings size={22} />
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/notifications" className="relative w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
+              <Bell size={22} />
+              <UnreadBadge />
+            </Link>
+            <Link href="/settings" className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
+              <Settings size={22} />
+            </Link>
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
         {/* Level Progress */}
         <div className="flex-1 bg-secondary/30 rounded-2xl p-2 px-3 border border-white/5 flex items-center gap-3">
           <div className="flex flex-col flex-1 gap-1">
