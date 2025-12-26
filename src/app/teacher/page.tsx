@@ -219,6 +219,7 @@ export default function TeacherMode() {
     setSelectedTerm(q.termId.toString());
     setTopic(q.topic);
     setUnit(q.unit || "");
+    setImageUrl(q.imageUrl || "");
     if (q.options) {
       try {
         const parsedOptions = JSON.parse(q.options);
