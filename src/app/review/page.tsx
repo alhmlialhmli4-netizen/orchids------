@@ -149,7 +149,7 @@ export default function ReviewPage() {
       </div>
 
       {/* Footer Actions */}
-      <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background via-background to-transparent space-y-4">
+      <div className="pt-8 space-y-4">
         <Button className="w-full h-16 rounded-[2rem] bg-primary text-xl font-black shadow-2xl shadow-primary/20 gap-3">
           <RotateCcw size={24} />
           إعادة المحاولة
