@@ -66,15 +66,51 @@ export default function SettingsPage() {
   }, [difficulty, questionTime, volume, autoAdvance, hintsEnabled, musicEnabled, effectsEnabled, playerName, mounted]);
 
   const themes = [
-    { id: "light", name: "Light", desc: "فاتح", color: "bg-zinc-100", icon: <Sun size={14} className="text-orange-500" /> },
-    { id: "dark", name: "Dark", desc: "غامق", color: "bg-zinc-900", icon: <Moon size={14} className="text-blue-400" /> },
-    { id: "dark-red", name: "Crimson", desc: "أحمر داكن", color: "bg-red-950" },
-    { id: "forest", name: "Forest", desc: "غابة خضراء", color: "bg-emerald-950" },
-    { id: "midnight", name: "Midnight", desc: "أزرق ليلي", color: "bg-blue-950" },
+    { id: "light", name: "Professional Light", desc: "أبيض ناصع", color: "bg-zinc-50", icon: <Sun size={14} className="text-orange-500" /> },
+    { id: "dark", name: "Midnight Pro", desc: "أزرق عميق", color: "bg-[#0a0a0c]", icon: <Moon size={14} className="text-blue-400" /> },
+    { id: "charcoal", name: "Charcoal Gold", desc: "رمادي وفخامة", color: "bg-[#1c1c1e]", icon: <Palette size={14} className="text-amber-500" /> },
+    { id: "emerald", name: "Emerald Slate", desc: "أخضر زمردي", color: "bg-[#061a15]", icon: <Palette size={14} className="text-emerald-500" /> },
+    { id: "royal", name: "Royal Purple", desc: "بنفسجي ملكي", color: "bg-[#140b2a]", icon: <Palette size={14} className="text-purple-500" /> },
   ];
 
+  const handleExport = () => {
+    const questions = localStorage.getItem("quiz_questions");
+    if (!questions) {
+      toast.error("لا توجد أسئلة لتصديرها");
+      return;
+    }
+    const blob = new Blob([questions], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `quiz_questions_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success("تم تصدير الأسئلة بنجاح");
+  };
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const content = event.target?.result as string;
+        JSON.parse(content); // Validate JSON
+        localStorage.setItem("quiz_questions", content);
+        toast.success("تم استيراد الأسئلة بنجاح");
+      } catch (err) {
+        toast.error("ملف غير صالح، يرجى التأكد من صيغة JSON");
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleReset = () => {
-    setTheme("dark-red");
+    setTheme("dark");
     setDifficulty("medium");
     setQuestionTime(30);
     setVolume([80]);
@@ -88,10 +124,17 @@ export default function SettingsPage() {
 
   if (!mounted) return null;
 
-  const currentTheme = themes.find(t => t.id === theme) || themes[2];
-
   return (
     <div className="space-y-8 py-4 pb-12" dir="rtl">
+      {/* Hidden File Input for Import */}
+      <input 
+        type="file" 
+        id="import-questions" 
+        className="hidden" 
+        accept=".json"
+        onChange={handleImport}
+      />
+      
       {/* Header */}
       <div className="flex items-center justify-between">
         <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:scale-110">
@@ -130,34 +173,37 @@ export default function SettingsPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Palette size={18} className="text-primary" />
-          <span className="font-bold text-foreground">المظهر والثيمات</span>
+          <span className="font-bold text-foreground">المظهر والثيمات الاحترافية</span>
         </div>
         
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {themes.map((t) => (
             <button
               key={t.id}
               onClick={() => {
                 setTheme(t.id);
-                toast.info(`تم تغيير الثيم إلى ${t.name}`);
+                toast.info(`تم تفعيل ثيم ${t.name}`);
               }}
               className={cn(
-                "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95",
-                (theme === t.id || (t.id === 'light' && theme === 'light') || (t.id === 'dark' && theme === 'dark')) ? "border-primary bg-primary/5" : "border-transparent bg-secondary/20"
+                "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95 group",
+                (theme === t.id) ? "border-primary bg-primary/5 shadow-lg" : "border-transparent bg-secondary/20 hover:bg-secondary/40"
               )}
             >
-              <div className={cn("w-full aspect-[3/4] rounded-xl overflow-hidden relative border border-white/10 shadow-sm", t.color)}>
-                <div className="absolute inset-0 flex items-center justify-center opacity-20">
+              <div className={cn("w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-white/10 shadow-inner", t.color)}>
+                <div className="absolute inset-0 flex items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity">
                     {t.icon}
                 </div>
                 {(theme === t.id) && (
-                  <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold animate-in zoom-in duration-300">
-                    نشط
+                  <div className="absolute inset-0 border-2 border-primary rounded-xl" />
+                )}
+                {(theme === t.id) && (
+                  <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold animate-in zoom-in duration-300 shadow-xl">
+                    <Check size={8} className="inline mr-0.5" /> نشط
                   </div>
                 )}
               </div>
               <div className="text-center pb-2">
-                <p className="text-[10px] font-bold">{t.name}</p>
+                <p className="text-[10px] font-bold truncate max-w-[80px]">{t.name}</p>
                 <p className="text-[8px] text-muted-foreground">{t.desc}</p>
               </div>
             </button>
@@ -181,7 +227,7 @@ export default function SettingsPage() {
                    onClick={() => setDifficulty(d)}
                    className={cn(
                      "px-3 py-1 rounded-lg text-[10px] font-bold border transition-all",
-                     difficulty === d ? "bg-primary text-white border-primary" : "bg-secondary text-muted-foreground border-transparent"
+                     difficulty === d ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
                    )}
                  >
                    {d === "easy" ? "سهل" : d === "medium" ? "متوسط" : "صعب"}
@@ -202,7 +248,7 @@ export default function SettingsPage() {
                   onClick={() => setQuestionTime(t)}
                   className={cn(
                     "w-10 h-8 rounded-lg text-[10px] font-bold border transition-all",
-                    questionTime === t ? "bg-primary text-white border-primary" : "bg-secondary text-muted-foreground border-transparent"
+                    questionTime === t ? "bg-primary text-white border-primary shadow-md" : "bg-secondary text-muted-foreground border-transparent"
                   )}
                 >
                   {t}ث
@@ -300,15 +346,23 @@ export default function SettingsPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Button variant="secondary" className="h-20 rounded-2xl flex flex-col gap-1 hover:bg-primary/10 transition-colors">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <RotateCcw size={16} className="text-primary rotate-180" />
+          <Button 
+            variant="secondary" 
+            className="h-24 rounded-2xl flex flex-col gap-2 hover:bg-primary/10 transition-all border border-transparent hover:border-primary/20"
+            onClick={() => document.getElementById('import-questions')?.click()}
+          >
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Download size={20} className="text-primary rotate-180" />
             </div>
             <span className="text-xs font-bold">استيراد الأسئلة</span>
           </Button>
-          <Button variant="secondary" className="h-20 rounded-2xl flex flex-col gap-1 hover:bg-primary/10 transition-colors">
-             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <RotateCcw size={16} className="text-primary" />
+          <Button 
+            variant="secondary" 
+            className="h-24 rounded-2xl flex flex-col gap-2 hover:bg-primary/10 transition-all border border-transparent hover:border-primary/20"
+            onClick={handleExport}
+          >
+             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Download size={20} className="text-primary" />
             </div>
             <span className="text-xs font-bold">تصدير الأسئلة</span>
           </Button>
@@ -319,10 +373,10 @@ export default function SettingsPage() {
       <Button 
         variant="ghost" 
         onClick={handleReset}
-        className="w-full text-primary hover:text-primary hover:bg-primary/10 gap-2 font-bold py-6"
+        className="w-full text-primary hover:text-primary hover:bg-primary/10 gap-2 font-bold py-8 border-2 border-dashed border-primary/20 rounded-3xl"
       >
         <RotateCcw size={18} />
-        إعادة تعيين جميع الإعدادات
+        إعادة تعيين كافة الإعدادات للمصنع
       </Button>
 
       {/* Footer info */}
