@@ -49,8 +49,9 @@ interface Question {
   termId: number;
 }
 
-export default function SelectQuestions() {
+function SelectionContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   
@@ -89,8 +90,22 @@ export default function SelectQuestions() {
           setTerms(Array.isArray(tData) ? tData : []);
           setAllQuestions(Array.isArray(qData) ? qData : []);
 
-        if (lData.length > 0) setSelectedLevel(lData[0].id.toString());
-        if (tData.length > 0) setSelectedTerm(tData[0].id.toString());
+        // Initial selections from URL or defaults
+        const qLevelId = searchParams.get("levelId");
+        const qTermId = searchParams.get("termId");
+        const qSubjectId = searchParams.get("subjectId");
+        const qUnit = searchParams.get("unit");
+        const qTopic = searchParams.get("topic");
+
+        if (qLevelId) setSelectedLevel(qLevelId);
+        else if (lData.length > 0) setSelectedLevel(lData[0].id.toString());
+
+        if (qTermId) setSelectedTerm(qTermId);
+        else if (tData.length > 0) setSelectedTerm(tData[0].id.toString());
+
+        if (qSubjectId) setSelectedSubject(parseInt(qSubjectId));
+        if (qUnit) setSelectedUnit(qUnit);
+        if (qTopic) setSelectedLesson(qTopic);
 
       } catch (error) {
         console.error("Failed to fetch data:", error);
@@ -100,7 +115,7 @@ export default function SelectQuestions() {
     };
 
     fetchData();
-  }, []);
+  }, [searchParams]);
 
   // Filter subjects based on selected level and term
   const availableSubjects = useMemo(() => {
