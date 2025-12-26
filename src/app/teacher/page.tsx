@@ -37,6 +37,7 @@ export default function TeacherMode() {
   const [topic, setTopic] = useState("algebra");
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [selectedCorrect, setSelectedCorrect] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   useEffect(() => {
     fetchQuestions();
@@ -79,8 +80,11 @@ export default function TeacherMode() {
 
     try {
       setSubmitting(true);
-      const res = await fetch("/api/questions", {
-        method: "POST",
+      const url = editingId ? `/api/questions/${editingId}` : "/api/questions";
+      const method = editingId ? "PATCH" : "POST";
+      
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
@@ -95,24 +99,27 @@ export default function TeacherMode() {
       });
 
       if (res.ok) {
-        toast.success("تم إضافة السؤال بنجاح");
-        setText("");
-        setOptions(["", "", "", ""]);
-        setSelectedCorrect(null);
+        toast.success(editingId ? "تم تحديث السؤال بنجاح" : "تم إضافة السؤال بنجاح");
+        resetForm();
         fetchQuestions();
       } else {
-        toast.error("فشل في إضافة السؤال");
+        toast.error(editingId ? "فشل في تحديث السؤال" : "فشل في إضافة السؤال");
       }
     } catch (error) {
-      toast.error("حدث خطأ أثناء الإضافة");
+      toast.error("حدث خطأ أثناء العملية");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("هل أنت متأكد من حذف هذا السؤال؟")) return;
+  const resetForm = () => {
+    setText("");
+    setOptions(["", "", "", ""]);
+    setSelectedCorrect(null);
+    setEditingId(null);
+  };
 
+  const handleDelete = async (id: number) => {
     try {
       const res = await fetch(`/api/questions/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -124,6 +131,24 @@ export default function TeacherMode() {
     } catch (error) {
       toast.error("حدث خطأ أثناء الحذف");
     }
+  };
+
+  const handleEdit = (q: Question) => {
+    setEditingId(q.id);
+    setText(q.text);
+    setSubject(q.subject);
+    setQuestionType(q.type);
+    setLevel(q.level);
+    setTerm(q.term);
+    setTopic(q.topic);
+    if (q.options) {
+      const parsedOptions = JSON.parse(q.options);
+      if (q.type === 'mcq') {
+        setOptions(parsedOptions);
+      }
+    }
+    setSelectedCorrect(parseInt(q.correctAnswer));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOptionChange = (index: number, value: string) => {
