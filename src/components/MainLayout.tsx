@@ -17,9 +17,9 @@ import { useUserData } from "@/components/user-provider";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useUserData();
+  const { user, loading } = useUserData();
 
-  const playerName = user?.username || "سارة";
+  const playerName = user?.username || (loading ? "..." : "المتسابق");
   const points = user?.points || 0;
   const coins = user?.coins || 0;
   const gems = user?.gems || 0;
@@ -36,12 +36,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar className="w-12 h-12 border-2 border-primary ring-2 ring-primary/20">
-              <AvatarImage src={user?.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed"} />
-              <AvatarFallback>{playerName[0]}</AvatarFallback>
+              <AvatarImage src={user?.avatar || (loading ? "" : "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed")} />
+              <AvatarFallback className="bg-secondary">{playerName[0]}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
               <span className="text-xs text-muted-foreground leading-none text-right">مرحباً بعودتك 👋</span>
-              <span className="text-lg font-bold leading-tight">{playerName}</span>
+              <span className={`text-lg font-bold leading-tight ${loading ? 'animate-pulse bg-secondary rounded w-24 h-6 mt-1' : ''}`}>
+                {!loading && playerName}
+              </span>
             </div>
           </div>
           <div className="flex gap-2">
