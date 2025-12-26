@@ -49,7 +49,16 @@ export default function SettingsPage() {
           setHintsEnabled(settings.hintsEnabled !== undefined ? settings.hintsEnabled : true);
           setMusicEnabled(settings.musicEnabled !== undefined ? settings.musicEnabled : false);
           setEffectsEnabled(settings.effectsEnabled !== undefined ? settings.effectsEnabled : true);
-          if (settings.theme) setTheme(settings.theme);
+          
+          // Validate theme before setting it
+          const validThemes = ["light", "dark", "charcoal", "emerald", "royal", "dark-red"];
+          if (settings.theme && validThemes.includes(settings.theme)) {
+            setTheme(settings.theme);
+          } else if (settings.theme === "default") {
+            // If it's "default", sync DB with the currently resolved theme or default
+            setTheme("dark-red");
+            saveSettings({ theme: "dark-red" });
+          }
         }
 
         if (user && !user.error) {
