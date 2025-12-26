@@ -11,6 +11,7 @@ export const questions = sqliteTable("questions", {
   options: text("options"), // Store as JSON string for MCQ
   correctAnswer: text("correct_answer").notNull(), // index for MCQ (as string) or "true"/"false" for TF
   status: text("status").default("success"),
+  isSystem: integer("is_system", { mode: "boolean" }).default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
@@ -18,16 +19,19 @@ export const subjects = sqliteTable("subjects", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   icon: text("icon"),
+  isSystem: integer("is_system", { mode: "boolean" }).default(false),
 });
 
 export const academicLevels = sqliteTable("academic_levels", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
+  isSystem: integer("is_system", { mode: "boolean" }).default(false),
 });
 
 export const terms = sqliteTable("terms", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
+  isSystem: integer("is_system", { mode: "boolean" }).default(false),
 });
 
 export const userProfile = sqliteTable("user_profile", {
