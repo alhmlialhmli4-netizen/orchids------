@@ -181,7 +181,7 @@ export default function SettingsPage() {
     toast.success("تم إعادة تعيين جميع الإعدادات");
   };
 
-  if (!mounted || loading) return (
+  if (!mounted || (loading && !user && !settings)) return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
       <Loader2 className="w-10 h-10 animate-spin text-primary" />
       <p className="text-muted-foreground font-bold">جاري تحميل الإعدادات...</p>
