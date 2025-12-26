@@ -51,6 +51,13 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
+
+    // Check if it's a system question
+    const existing = await db.select().from(questions).where(eq(questions.id, parseInt(id))).limit(1);
+    if (existing.length > 0 && existing[0].isSystem) {
+      return NextResponse.json({ error: "Cannot delete system questions" }, { status: 403 });
+    }
+
     const result = await db
       .delete(questions)
       .where(eq(questions.id, parseInt(id)))
