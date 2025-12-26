@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
-import { academicLevels } from "@/lib/db/schema";
+import { academicLevels, questions } from "@/lib/db/schema";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 
 export async function DELETE(
   request: Request,
@@ -12,27 +12,50 @@ export async function DELETE(
     const levelId = parseInt(id);
 
     if (isNaN(levelId)) {
-      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+      return NextResponse.json({ error: "معرف غير صالح" }, { status: 400 });
     }
 
+    // Check if it's a system level
     const existing = await db.select().from(academicLevels).where(eq(academicLevels.id, levelId)).limit(1);
-    if (existing.length > 0 && existing[0].isSystem) {
-      return NextResponse.json({ error: "Cannot delete system levels" }, { status: 403 });
+    
+    if (existing.length === 0) {
+      return NextResponse.json({ error: "المرحلة غير موجودة" }, { status: 404 });
     }
 
-    const result = await db
-      .delete(academicLevels)
-      .where(eq(academicLevels.id, levelId))
-      .returning();
-
-    if (result.length === 0) {
-      return NextResponse.json({ error: "Level not found" }, { status: 404 });
+    if (existing[0].isSystem) {
+      return NextResponse.json({ error: "لا يمكن حذف المراحل الأساسية للنظام" }, { status: 403 });
     }
 
-    return NextResponse.json({ message: "Level deleted successfully" });
+    // Check for associated questions
+    const questionCount = await db
+      .select({ val: count() })
+      .from(questions)
+      .where(eq(questions.levelId, levelId));
+
+    if (questionCount[0].val > 0) {
+      return NextResponse.json({ 
+        error: `لا يمكن حذف هذه المرحلة لوجود ${questionCount[0].val} سؤال مرتبطة بها. يرجى حذف الأسئلة أولاً.` 
+      }, { status: 400 });
+    }
+
+    // Attempt deletion
+    try {
+      await db
+        .delete(academicLevels)
+        .where(eq(academicLevels.id, levelId));
+      
+      return NextResponse.json({ message: "تم حذف المرحلة بنجاح" });
+    } catch (dbError: any) {
+      console.error("Database Delete Error:", dbError);
+      // Fallback for SQLITE_READONLY_DBMOVED or other locking issues
+      if (dbError.code === 'SQLITE_READONLY_DBMOVED' || dbError.message?.includes('readonly')) {
+        return NextResponse.json({ error: "قاعدة البيانات مقفلة حالياً، يرجى المحاولة مرة أخرى بعد ثوانٍ" }, { status: 503 });
+      }
+      throw dbError;
+    }
   } catch (error) {
     console.error("Delete level error:", error);
-    return NextResponse.json({ error: "Failed to delete level" }, { status: 500 });
+    return NextResponse.json({ error: "فشل في حذف المرحلة" }, { status: 500 });
   }
 }
 
@@ -45,30 +68,42 @@ export async function PATCH(
     const levelId = parseInt(id);
 
     if (isNaN(levelId)) {
-      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+      return NextResponse.json({ error: "معرف غير صالح" }, { status: 400 });
     }
 
     const body = await request.json();
     const { name } = body;
 
+    if (!name || name.trim() === "") {
+      return NextResponse.json({ error: "الاسم مطلوب" }, { status: 400 });
+    }
+
     const existing = await db.select().from(academicLevels).where(eq(academicLevels.id, levelId)).limit(1);
-    if (existing.length > 0 && existing[0].isSystem) {
-      return NextResponse.json({ error: "Cannot edit system levels" }, { status: 403 });
+    
+    if (existing.length === 0) {
+      return NextResponse.json({ error: "المرحلة غير موجودة" }, { status: 404 });
     }
 
-    const result = await db
-      .update(academicLevels)
-      .set({ name })
-      .where(eq(academicLevels.id, levelId))
-      .returning();
-
-    if (result.length === 0) {
-      return NextResponse.json({ error: "Level not found" }, { status: 404 });
+    if (existing[0].isSystem) {
+      return NextResponse.json({ error: "لا يمكن تعديل المراحل الأساسية للنظام" }, { status: 403 });
     }
 
-    return NextResponse.json(result[0]);
+    try {
+      await db
+        .update(academicLevels)
+        .set({ name: name.trim() })
+        .where(eq(academicLevels.id, levelId));
+
+      return NextResponse.json({ id: levelId, name: name.trim() });
+    } catch (dbError: any) {
+      console.error("Database Update Error:", dbError);
+      if (dbError.code === 'SQLITE_READONLY_DBMOVED' || dbError.message?.includes('readonly')) {
+        return NextResponse.json({ error: "قاعدة البيانات مقفلة حالياً، يرجى المحاولة مرة أخرى بعد ثوانٍ" }, { status: 503 });
+      }
+      throw dbError;
+    }
   } catch (error) {
     console.error("Update level error:", error);
-    return NextResponse.json({ error: "Failed to update level" }, { status: 500 });
+    return NextResponse.json({ error: "فشل في تحديث المرحلة" }, { status: 500 });
   }
 }
