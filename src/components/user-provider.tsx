@@ -46,24 +46,34 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const refreshUser = useCallback(async () => {
     try {
       const res = await fetch("/api/user");
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Received non-JSON response from /api/user");
+      }
       const data = await res.json();
       if (data && !data.error) {
         setUser(data);
       }
     } catch (err) {
-      console.error("Failed to fetch user:", err);
+      console.error("Failed to fetch user:", err instanceof Error ? err.message : err);
     }
   }, []);
 
   const refreshSettings = useCallback(async () => {
     try {
       const res = await fetch("/api/settings");
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Received non-JSON response from /api/settings");
+      }
       const data = await res.json();
       if (data && !data.error) {
         setSettings(data);
       }
     } catch (err) {
-      console.error("Failed to fetch settings:", err);
+      console.error("Failed to fetch settings:", err instanceof Error ? err.message : err);
     }
   }, []);
 
