@@ -132,6 +132,57 @@ export default function TeacherMode() {
     setOptions(newOptions);
   };
 
+  const handleExport = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "questions_export.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+    toast.success("تم تصدير الأسئلة بنجاح");
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const json = JSON.parse(event.target?.result as string);
+        if (!Array.isArray(json)) throw new Error("Format invalid");
+
+        setSubmitting(true);
+        let successCount = 0;
+        for (const q of json) {
+          const res = await fetch("/api/questions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: q.text,
+              subject: q.subject,
+              type: q.type,
+              level: q.level,
+              term: q.term,
+              topic: q.topic,
+              options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
+              correctAnswer: q.correctAnswer,
+            }),
+          });
+          if (res.ok) successCount++;
+        }
+        toast.success(`تم استيراد ${successCount} سؤال بنجاح`);
+        fetchQuestions();
+      } catch (error) {
+        toast.error("فشل استيراد الملف. تأكد من صحة تنسيق JSON");
+      } finally {
+        setSubmitting(false);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="space-y-8 py-4 pb-20">
       {/* Header */}
@@ -140,10 +191,21 @@ export default function TeacherMode() {
           <ChevronRight size={24} />
         </Link>
         <h1 className="text-xl font-bold">نمط المعلم</h1>
-        <Button variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
-          <Download size={18} />
-          تصدير JSON
-        </Button>
+        <div className="flex gap-2">
+          <label className="cursor-pointer">
+            <Input type="file" className="hidden" accept=".json" onChange={handleImport} />
+            <Button variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2" asChild>
+              <span>
+                <Plus size={18} />
+                استيراد
+              </span>
+            </Button>
+          </label>
+          <Button onClick={handleExport} variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
+            <Download size={18} />
+            تصدير
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
