@@ -36,12 +36,12 @@ export const terms = sqliteTable("terms", {
 
 export const userProfile = sqliteTable("user_profile", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  username: text("username").notNull().default("سارة"),
+  username: text("username").notNull().default("المتسابق"),
   points: integer("points").notNull().default(0),
   coins: integer("coins").notNull().default(100),
   gems: integer("gems").notNull().default(10),
   streak: integer("streak").notNull().default(0),
-  avatar: text("avatar").default("https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"),
+  avatar: text("avatar").default("https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed"),
   level: integer("level").notNull().default(1),
   exp: integer("exp").notNull().default(0),
   lastActive: integer("last_active", { mode: "timestamp" }).$defaultFn(() => new Date()),
