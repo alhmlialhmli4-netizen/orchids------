@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { questions } from "@/lib/db/schema";
+import { questions, subjects, academicLevels, terms } from "@/lib/db/schema";
 import { NextResponse } from "next/server";
 import { desc, eq, like, or } from "drizzle-orm";
 
@@ -9,20 +9,41 @@ export async function GET(request: Request) {
     const query = searchParams.get("query");
 
     let results;
+    
+    const baseQuery = db
+      .select({
+        id: questions.id,
+        text: questions.text,
+        type: questions.type,
+        topic: questions.topic,
+        options: questions.options,
+        correctAnswer: questions.correctAnswer,
+        status: questions.status,
+        createdAt: questions.createdAt,
+        subjectId: questions.subjectId,
+        levelId: questions.levelId,
+        termId: questions.termId,
+        subjectName: subjects.name,
+        levelName: academicLevels.name,
+        termName: terms.name,
+      })
+      .from(questions)
+      .leftJoin(subjects, eq(questions.subjectId, subjects.id))
+      .leftJoin(academicLevels, eq(questions.levelId, academicLevels.id))
+      .leftJoin(terms, eq(questions.termId, terms.id));
+
     if (query) {
-      results = await db
-        .select()
-        .from(questions)
+      results = await baseQuery
         .where(
           or(
             like(questions.text, `%${query}%`),
-            like(questions.subject, `%${query}%`),
-            like(questions.topic, `%${query}%`)
+            like(questions.topic, `%${query}%`),
+            like(subjects.name, `%${query}%`)
           )
         )
         .orderBy(desc(questions.createdAt));
     } else {
-      results = await db.select().from(questions).orderBy(desc(questions.createdAt));
+      results = await baseQuery.orderBy(desc(questions.createdAt));
     }
 
     return NextResponse.json(results);
@@ -35,18 +56,18 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { text, subject, type, level, term, topic, options, correctAnswer } = body;
+    const { text, subjectId, type, levelId, termId, topic, options, correctAnswer } = body;
 
-    if (!text || !subject || !type || !level || !term || !topic || !correctAnswer) {
+    if (!text || !subjectId || !type || !levelId || !termId || !topic || !correctAnswer) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
     const result = await db.insert(questions).values({
       text,
-      subject,
+      subjectId: parseInt(subjectId),
       type,
-      level,
-      term,
+      levelId: parseInt(levelId),
+      termId: parseInt(termId),
       topic,
       options: options ? JSON.stringify(options) : null,
       correctAnswer,
