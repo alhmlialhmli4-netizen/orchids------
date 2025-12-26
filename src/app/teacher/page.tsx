@@ -43,12 +43,14 @@ interface Question {
   options: string | null;
   correctAnswer: string;
   status: string;
+  isSystem?: boolean;
 }
 
 interface MetadataItem {
   id: number;
   name: string;
   icon?: string;
+  isSystem?: boolean;
 }
 
 export default function TeacherMode() {
