@@ -16,15 +16,28 @@ export default function QuizPage() {
   const [timeLeft, setTimeLeft] = useState(30);
   const [loading, setLoading] = useState(true);
   const [score, setScore] = useState(0);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [answers, setAnswers] = useState<any[]>([]);
+    const [quizFinished, setQuizFinished] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [answers, setAnswers] = useState<any[]>([]);
+    const [userPurchases, setUserPurchases] = useState<any[]>([]);
+    const [isTimeFrozen, setIsTimeFrozen] = useState(false);
+  
+    useEffect(() => {
+      fetchQuestions();
+      fetchPurchases();
+    }, []);
+  
+    const fetchPurchases = async () => {
+      try {
+        const res = await fetch("/api/purchases");
+        const data = await res.json();
+        if (Array.isArray(data)) setUserPurchases(data);
+      } catch (err) {
+        console.error("Failed to fetch purchases:", err);
+      }
+    };
 
-  useEffect(() => {
-    fetchQuestions();
-  }, []);
-
-  const fetchQuestions = async () => {
+    const fetchQuestions = async () => {
     try {
       const res = await fetch("/api/questions");
       const data = await res.json();
