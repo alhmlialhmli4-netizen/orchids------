@@ -577,13 +577,19 @@ export default function TeacherMode() {
                         <Calendar size={10} md-size={12} className="text-orange-500" />
                         {q.termName}
                       </div>
-                      {q.topic && (
-                        <div className="flex items-center gap-1 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl bg-primary/5 text-[9px] md:text-[10px] font-bold text-primary">
-                          <Info size={10} md-size={12} />
-                          {q.topic}
-                        </div>
-                      )}
-                    </div>
+                        {q.topic && (
+                          <div className="flex items-center gap-1 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl bg-primary/5 text-[9px] md:text-[10px] font-bold text-primary">
+                            <Info size={10} md-size={12} />
+                            {q.topic}
+                          </div>
+                        )}
+                        {q.unit && (
+                          <div className="flex items-center gap-1 px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl bg-blue-500/5 text-[9px] md:text-[10px] font-bold text-blue-500">
+                            <Layers size={10} md-size={12} />
+                            {q.unit}
+                          </div>
+                        )}
+                      </div>
                   </div>
                 ))
               )}
