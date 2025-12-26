@@ -73,12 +73,12 @@ async function init() {
 
   // Initialize default user and settings if they don't exist
   const userCount = await client.execute("SELECT COUNT(*) as count FROM user_profile");
-  if (Number(userCount.rows[0].count) === 0) {
-    await client.execute(`
-      INSERT INTO user_profile (username, points, streak, level, exp) 
-      VALUES ('سارة', 12400, 12, 5, 2500)
-    `);
-  }
+    if (Number(userCount.rows[0].count) === 0) {
+      await client.execute(`
+        INSERT INTO user_profile (username, points, coins, gems, streak, level, exp) 
+        VALUES ('سارة', 12400, 1500, 50, 12, 5, 2500)
+      `);
+    }
 
   const settingsCount = await client.execute("SELECT COUNT(*) as count FROM app_settings");
   if (Number(settingsCount.rows[0].count) === 0) {
