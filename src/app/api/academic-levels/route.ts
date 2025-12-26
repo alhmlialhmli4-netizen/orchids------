@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { academicLevels } from "@/lib/db/schema";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const allLevels = await db.select().from(academicLevels);
