@@ -78,6 +78,7 @@ export default function TeacherMode() {
   const [selectedTerm, setSelectedTerm] = useState<string>("");
   const [topic, setTopic] = useState("");
   const [unit, setUnit] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [selectedCorrect, setSelectedCorrect] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
