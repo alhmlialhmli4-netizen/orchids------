@@ -455,6 +455,45 @@ export default function TeacherMode() {
               />
             </div>
 
+            {/* Image Upload/Preview */}
+            <div className="space-y-3">
+              <label className="text-xs md:text-sm font-bold block mb-1">صورة توضيحية (اختياري)</label>
+              <div className="flex flex-col gap-3">
+                {imageUrl ? (
+                  <div className="relative group w-full aspect-video rounded-2xl overflow-hidden bg-secondary border-2 border-primary/20">
+                    <img src={imageUrl} alt="Preview" className="w-full h-full object-contain" />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <Button onClick={() => setImageUrl("")} variant="destructive" size="sm" className="h-9 rounded-xl">
+                        <Trash2 size={16} className="ml-1" />
+                        حذف
+                      </Button>
+                      <Button onClick={() => fileInputRef.current?.click()} variant="secondary" size="sm" className="h-9 rounded-xl">
+                        <Upload size={16} className="ml-1" />
+                        تغيير
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <button 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full py-8 md:py-10 border-2 border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-secondary/30 hover:border-primary/30 transition-all group"
+                  >
+                    <div className="p-3 bg-secondary rounded-xl group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                      <Upload size={24} />
+                    </div>
+                    <span className="text-xs md:text-sm font-bold">انقر لرفع صورة توضيحية</span>
+                  </button>
+                )}
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleImageUpload} 
+                  accept="image/*" 
+                  className="hidden" 
+                />
+              </div>
+            </div>
+
             <div className="space-y-4">
               <label className="text-xs md:text-sm font-bold block mb-1">الإجابات</label>
               {questionType === "mcq" ? (
