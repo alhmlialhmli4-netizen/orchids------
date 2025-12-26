@@ -52,39 +52,47 @@ export default function Home() {
   return (
     <AnimatePresence mode="wait">
       {loading ? (
-        <motion.div
-          key="splash"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.1 }}
-          transition={{ duration: 0.5 }}
-          className="fixed inset-0 z-[100] bg-[#0f0505] flex flex-col items-center justify-center p-12"
-        >
-          <div className="relative w-48 h-48 flex items-center justify-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 rounded-full border-2 border-primary/20 border-t-primary"
-            />
-            <div className="w-32 h-32 bg-primary/20 rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(220,38,38,0.3)]">
-              <GraduationCap size={64} className="text-primary" />
+          <motion.div
+            key="splash"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.1 }}
+            transition={{ duration: 0.5 }}
+            className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-12 overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-primary/5 -z-10 blur-3xl opacity-20" />
+            <div className="relative w-48 h-48 flex items-center justify-center">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 rounded-full border-2 border-primary/20 border-t-primary"
+              />
+              <div className="w-32 h-32 bg-primary/10 rounded-full flex items-center justify-center shadow-[0_0_80px_rgba(var(--primary),0.2)]">
+                <GraduationCap size={64} className="text-primary" />
+              </div>
             </div>
-          </div>
-          
-          <div className="mt-12 text-center">
-            <h1 className="text-4xl font-black text-white mb-2 tracking-tighter">مسابقة المعرفة</h1>
-            <p className="text-muted-foreground">المنصة التعليمية الأولى</p>
-          </div>
+            
+            <div className="mt-12 text-center">
+              <h1 className="text-4xl font-black text-foreground mb-2 tracking-tighter">مسابقة المعرفة</h1>
+              <p className="text-muted-foreground font-medium">المنصة التعليمية الأكثر ذكاءً</p>
+            </div>
 
-          <div className="mt-auto w-full max-w-xs space-y-4">
-            <div className="flex justify-between text-primary font-bold">
-              <span>%{progress}</span>
+            <div className="mt-auto w-full max-w-xs space-y-4">
+              <div className="flex justify-between items-end text-primary font-bold">
+                <span className="text-sm opacity-50 font-normal">جاري التحميل...</span>
+                <span className="text-2xl tracking-tighter">%{progress}</span>
+              </div>
+              <div className="relative h-2 w-full bg-secondary rounded-full overflow-hidden">
+                <motion.div 
+                  className="absolute top-0 right-0 h-full bg-primary"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-center text-[10px] text-muted-foreground font-bold uppercase tracking-[0.2em] opacity-40">
+                DramaStream Edu Engine
+              </p>
             </div>
-            <Progress value={progress} className="h-2 bg-secondary" />
-            <p className="text-center text-xs text-muted-foreground animate-pulse">
-              جاري تجهيز المعلومات والأسئلة...
-            </p>
-          </div>
-        </motion.div>
+          </motion.div>
       ) : (
         <motion.div
           key="content"
