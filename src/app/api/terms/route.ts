@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { terms } from "@/lib/db/schema";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const allTerms = await db.select().from(terms);
