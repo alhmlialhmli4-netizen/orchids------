@@ -45,10 +45,11 @@ export default function RootLayout({
             data-debug="true"
             data-custom-data='{"appName": "YourApp", "version": "1.0.0", "greeting": "hi"}'
           />
-          <MainLayout>
-            {children}
-          </MainLayout>
-          <VisualEditsMessenger />
+            <MainLayout>
+              {children}
+            </MainLayout>
+            <Toaster />
+            <VisualEditsMessenger />
         </ThemeProvider>
       </body>
     </html>
