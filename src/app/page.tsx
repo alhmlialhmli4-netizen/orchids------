@@ -197,6 +197,30 @@ export default function Home() {
                 </Link>
               </div>
 
+              {/* Multiplayer Card */}
+              <Link href="/multiplayer">
+                <div className="bg-gradient-to-br from-blue-600/20 to-emerald-600/20 rounded-[2.5rem] p-8 border border-white/5 flex items-center justify-between group cursor-pointer hover:scale-[1.02] transition-all relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <Users size={80} />
+                  </div>
+                  <div className="relative z-10 text-right">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-500 text-[10px] font-black uppercase tracking-widest mb-3 border border-emerald-500/30">
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      جديد: شبكة محلية
+                    </div>
+                    <h4 className="text-2xl font-black text-white mb-1">اللعب الجماعي P2P</h4>
+                    <p className="text-sm text-white/60">نافس أصدقائك في نفس الغرفة بدون إنترنت</p>
+                    <div className="flex gap-2 mt-4 justify-end">
+                      <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[10px] font-bold">٥ أوضاع</div>
+                      <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[10px] font-bold">WebRTC</div>
+                    </div>
+                  </div>
+                  <div className="w-16 h-16 rounded-[1.5rem] bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 group-hover:bg-primary group-hover:border-primary transition-all">
+                    <ChevronLeft size={32} />
+                  </div>
+                </div>
+              </Link>
+
               {/* Store Access Card */}
               <Link href="/store">
                 <div className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-[2rem] p-6 border border-white/5 flex items-center justify-between group cursor-pointer hover:from-purple-600/30 hover:to-pink-600/30 transition-all">
