@@ -55,9 +55,9 @@ export default function ReviewPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/quiz" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
-            <ChevronRight size={24} />
-          </Link>
+        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
+          <ChevronRight size={24} />
+        </Link>
           <h1 className="text-xl font-bold">مراجعة الأخطاء</h1>
         </div>
         <button className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-muted-foreground">
