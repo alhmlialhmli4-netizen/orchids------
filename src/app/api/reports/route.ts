@@ -8,19 +8,8 @@ export async function GET() {
     const user = await db.select().from(userProfile).limit(1);
     const attempts = await db.select().from(quizAttempts).orderBy(desc(quizAttempts.createdAt)).limit(10);
     
-    // Group mastery by subject
-    const mastery = await db.select({
-      subject: quizAttempts.subject,
-      avgScore: sql<number>`avg(${quizAttempts.score})`,
-    })
-    .from(quizAttempts)
-    .groupBy(quizAttempts.subject);
+    const userData = user[0] || { username: "مستخدم جديد", points: 0, streak: 0, avatar: "", level: 1 };
 
-    return NextResponse.json({
-      user: user[0],
-      recentActivity: attempts,
-      mastery: mastery
-    });
   } catch (error) {
     return NextResponse.json({ error: "Failed to fetch reports" }, { status: 500 });
   }
