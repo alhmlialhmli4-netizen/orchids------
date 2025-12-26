@@ -28,8 +28,14 @@ export const userProfile = sqliteTable("user_profile", {
 export const appSettings = sqliteTable("app_settings", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   theme: text("theme").notNull().default("default"),
+  difficulty: text("difficulty").notNull().default("medium"),
+  questionTime: integer("question_time").notNull().default(30),
+  volume: integer("volume").notNull().default(80),
+  autoAdvance: integer("auto_advance", { mode: "boolean" }).default(true),
+  hintsEnabled: integer("hints_enabled", { mode: "boolean" }).default(true),
+  musicEnabled: integer("music_enabled", { mode: "boolean" }).default(false),
+  effectsEnabled: integer("effects_enabled", { mode: "boolean" }).default(true),
   notificationsEnabled: integer("notifications_enabled", { mode: "boolean" }).default(true),
-  soundEnabled: integer("sound_enabled", { mode: "boolean" }).default(true),
   language: text("language").default("ar"),
 });
 
