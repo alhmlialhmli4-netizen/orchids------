@@ -148,11 +148,14 @@ import Link from "next/link";
           </div>
 
           {/* Game Modes */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between flex-row-reverse">
-              <h2 className="text-2xl font-black">أوضاع اللعب</h2>
-              <button className="text-primary font-bold text-sm">عرض الكل</button>
-            </div>
+            <section className="space-y-4">
+              <div className="flex items-center justify-between flex-row-reverse">
+                <h2 className="text-2xl font-black">أوضاع اللعب</h2>
+                <Link href="/categories">
+                  <button className="text-primary font-bold text-sm">عرض الكل</button>
+                </Link>
+              </div>
+
 
             <div className="grid gap-4">
               {/* Featured Card */}
