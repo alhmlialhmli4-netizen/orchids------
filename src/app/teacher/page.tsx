@@ -621,6 +621,11 @@ export default function TeacherMode() {
                             ID: #{q.id}
                            </span>
                         </div>
+                        {q.imageUrl && (
+                          <div className="mb-3 rounded-xl overflow-hidden border border-white/5 bg-secondary/30 aspect-video max-w-sm ml-auto">
+                            <img src={q.imageUrl} alt="Question illustration" className="w-full h-full object-contain" />
+                          </div>
+                        )}
                         <p className="text-base md:text-lg font-bold leading-relaxed">{q.text}</p>
                       </div>
                     </div>
