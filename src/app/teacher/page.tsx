@@ -215,6 +215,7 @@ export default function TeacherMode() {
     setSelectedLevel(q.levelId.toString());
     setSelectedTerm(q.termId.toString());
     setTopic(q.topic);
+    setUnit(q.unit || "");
     if (q.options) {
       try {
         const parsedOptions = JSON.parse(q.options);
