@@ -43,6 +43,10 @@ function MultiplayerContent() {
   const [currentQuestion, setCurrentQuestion] = useState<any>(null);
   const [score, setScore] = useState({ me: 0, opponent: 0 });
   const [opponentName, setOpponentName] = useState("المنافس");
+  const [timeLeft, setTimeLeft] = useState(10);
+  const [myAnswer, setMyAnswer] = useState<string | null>(null);
+  const [opponentAnswer, setOpponentAnswer] = useState<string | null>(null);
+  const [isRevealed, setIsRevealed] = useState(false);
   const questionsRef = useRef<any[]>([]);
 
   const fetchQuestions = async () => {
@@ -57,6 +61,46 @@ function MultiplayerContent() {
     }
   };
 
+  const nextRound = () => {
+    const nextIndex = currentQuestionIndex + 1;
+    if (nextIndex < questionsRef.current.length) {
+      setCurrentQuestionIndex(nextIndex);
+      setCurrentQuestion(questionsRef.current[nextIndex]);
+      setMyAnswer(null);
+      setOpponentAnswer(null);
+      setIsRevealed(false);
+      setTimeLeft(10);
+    } else {
+      setGameState("finished");
+    }
+  };
+
+  const revealResults = () => {
+    if (isRevealed) return;
+    setIsRevealed(true);
+
+    // Scoring logic as per user request: "If someone doesn't answer, points go to the other"
+    let myPoints = 0;
+    let opponentPoints = 0;
+
+    const isMyAnswerCorrect = myAnswer === currentQuestion?.correctAnswer;
+    const isOpponentAnswerCorrect = opponentAnswer === currentQuestion?.correctAnswer;
+
+    if (isMyAnswerCorrect) myPoints += 10;
+    if (isOpponentAnswerCorrect) opponentPoints += 10;
+
+    // "The one who didn't answer, points go to the other person"
+    if (!myAnswer && opponentAnswer) opponentPoints += 10;
+    if (!opponentAnswer && myAnswer) myPoints += 10;
+
+    setScore(prev => ({
+      me: prev.me + myPoints,
+      opponent: prev.opponent + opponentPoints
+    }));
+
+    setTimeout(nextRound, 3000);
+  };
+
   const setupConnection = (conn: any) => {
     conn.on("data", (data: any) => {
       console.log("Received data:", data.type);
@@ -67,11 +111,9 @@ function MultiplayerContent() {
         setCurrentQuestionIndex(0);
         setSelectedMode(data.mode);
         setGameState("playing");
-      } else if (data.type === "score_update") {
-        setScore((prev: any) => ({ ...prev, opponent: data.score }));
-      } else if (data.type === "next_question") {
-        setCurrentQuestionIndex(data.index);
-        setCurrentQuestion(questionsRef.current[data.index]);
+        setTimeLeft(10);
+      } else if (data.type === "player_answer") {
+        setOpponentAnswer(data.answer);
       }
     });
 
@@ -80,6 +122,26 @@ function MultiplayerContent() {
       setGameState("lobby");
     });
   };
+
+  useEffect(() => {
+    if (gameState === "playing" && !isRevealed) {
+      if (myAnswer && opponentAnswer) {
+        revealResults();
+        return;
+      }
+
+      if (timeLeft <= 0) {
+        revealResults();
+        return;
+      }
+
+      const timer = setInterval(() => {
+        setTimeLeft(prev => prev - 1);
+      }, 1000);
+
+      return () => clearInterval(timer);
+    }
+  }, [timeLeft, myAnswer, opponentAnswer, gameState, isRevealed]);
 
   useEffect(() => {
     fetchQuestions();
