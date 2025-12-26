@@ -68,7 +68,7 @@ export default function SettingsPage() {
   const themes = [
     { id: "light", name: "Light", desc: "فاتح", color: "bg-zinc-100", icon: <Sun size={14} className="text-orange-500" /> },
     { id: "dark", name: "Dark", desc: "غامق", color: "bg-zinc-900", icon: <Moon size={14} className="text-blue-400" /> },
-    { id: "dark-red", name: "Crimson", desc: "الافتراضي", color: "bg-red-950", active: true },
+    { id: "dark-red", name: "Crimson", desc: "أحمر داكن", color: "bg-red-950" },
     { id: "forest", name: "Forest", desc: "غابة خضراء", color: "bg-emerald-950" },
     { id: "midnight", name: "Midnight", desc: "أزرق ليلي", color: "bg-blue-950" },
   ];
@@ -88,11 +88,13 @@ export default function SettingsPage() {
 
   if (!mounted) return null;
 
+  const currentTheme = themes.find(t => t.id === theme) || themes[2];
+
   return (
-    <div className="space-y-8 py-4 pb-12">
+    <div className="space-y-8 py-4 pb-12" dir="rtl">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground">
+        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:scale-110">
           <ChevronRight size={24} />
         </Link>
         <h1 className="text-xl font-bold">الإعدادات</h1>
@@ -103,9 +105,9 @@ export default function SettingsPage() {
 
       {/* Profile Section */}
       <div className="space-y-4">
-        <label className="text-sm font-bold text-muted-foreground flex justify-end">اسم اللاعب</label>
+        <label className="text-sm font-bold text-muted-foreground flex justify-start">اسم اللاعب</label>
         <div className="relative group">
-           <div className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-secondary rounded-full border-2 border-primary/20 flex items-center justify-center overflow-hidden z-10">
+           <div className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-secondary rounded-full border-2 border-primary/20 flex items-center justify-center overflow-hidden z-10">
              <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
                 <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center relative">
                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-primary rounded-full border-2 border-background" />
@@ -118,34 +120,38 @@ export default function SettingsPage() {
            <Input 
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
-            className="h-14 bg-secondary border-none rounded-2xl text-left pl-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50"
+            className="h-14 bg-secondary border-none rounded-2xl text-right pr-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all"
+            placeholder="أدخل اسمك هنا"
            />
         </div>
       </div>
 
       {/* Themes Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-end gap-2 text-muted-foreground">
-          <span className="font-bold text-foreground">المظهر والثيمات</span>
+        <div className="flex items-center justify-start gap-2 text-muted-foreground">
           <Palette size={18} className="text-primary" />
+          <span className="font-bold text-foreground">المظهر والثيمات</span>
         </div>
         
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
           {themes.map((t) => (
             <button
               key={t.id}
-              onClick={() => setTheme(t.id)}
+              onClick={() => {
+                setTheme(t.id);
+                toast.info(`تم تغيير الثيم إلى ${t.name}`);
+              }}
               className={cn(
-                "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all",
-                theme === t.id ? "border-primary bg-primary/5" : "border-transparent"
+                "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95",
+                (theme === t.id || (t.id === 'light' && theme === 'light') || (t.id === 'dark' && theme === 'dark')) ? "border-primary bg-primary/5" : "border-transparent bg-secondary/20"
               )}
             >
-              <div className={cn("w-full aspect-[3/4] rounded-xl overflow-hidden relative border border-white/10", t.color)}>
+              <div className={cn("w-full aspect-[3/4] rounded-xl overflow-hidden relative border border-white/10 shadow-sm", t.color)}>
                 <div className="absolute inset-0 flex items-center justify-center opacity-20">
                     {t.icon}
                 </div>
-                {theme === t.id && (
-                  <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">
+                {(theme === t.id) && (
+                  <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold animate-in zoom-in duration-300">
                     نشط
                   </div>
                 )}
