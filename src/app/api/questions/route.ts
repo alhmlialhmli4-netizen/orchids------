@@ -61,7 +61,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { text, subjectId, type, levelId, termId, topic, unit, options, correctAnswer } = body;
+    const { text, subjectId, type, levelId, termId, topic, unit, options, correctAnswer, imageUrl } = body;
 
     if (!text || !subjectId || !type || !levelId || !termId || !topic || !correctAnswer) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -77,6 +77,7 @@ export async function POST(request: Request) {
       unit: unit || "الوحدة الأولى",
       options: options ? JSON.stringify(options) : null,
       correctAnswer,
+      imageUrl,
     }).returning();
 
     return NextResponse.json(result[0]);
