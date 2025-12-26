@@ -104,8 +104,8 @@ async function init() {
 
   // Initialize default user and settings
   await client.execute(`
-    INSERT INTO user_profile (username, points, coins, gems, streak, level, exp) 
-    VALUES ('سارة', 12400, 1500, 50, 12, 5, 2500)
+    INSERT INTO user_profile (username, points, coins, gems, streak, level, exp, avatar) 
+    VALUES ('المتسابق', 12400, 1500, 50, 12, 5, 2500, 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed')
   `);
 
   await client.execute(`
