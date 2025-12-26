@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Info, HelpCircle, Moon, Sun, Download, Loader2, Camera, ShieldCheck, Zap, Crown, Sparkles } from "lucide-react";
+import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Download, Loader2, Camera, ShieldCheck, Zap, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -10,140 +10,53 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
+import { useUserData } from "@/components/user-provider";
 
 export default function SettingsPage() {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-
-  // Persistence logic
-  const [difficulty, setDifficulty] = useState("medium");
-  const [questionTime, setQuestionTime] = useState(30);
-  const [volume, setVolume] = useState([80]);
-  const [autoAdvance, setAutoAdvance] = useState(true);
-  const [hintsEnabled, setHintsEnabled] = useState(true);
-  const [musicEnabled, setMusicEnabled] = useState(false);
-  const [effectsEnabled, setEffectsEnabled] = useState(true);
-  const [playerName, setPlayerName] = useState("سارة");
-  const [avatar, setAvatar] = useState("");
-  const [loading, setLoading] = useState(true);
+  const { user, settings, loading, updateUser, updateSettings } = useUserData();
 
   useEffect(() => {
     setMounted(true);
-    
-    // Load from Database
-    const loadSettings = async () => {
-      try {
-        const [settingsRes, userRes] = await Promise.all([
-          fetch("/api/settings"),
-          fetch("/api/user")
-        ]);
-        
-        const settings = await settingsRes.json();
-        const user = await userRes.json();
-
-        if (settings && !settings.error) {
-          setDifficulty(settings.difficulty || "medium");
-          setQuestionTime(settings.questionTime || 30);
-          setVolume([settings.volume || 80]);
-          setAutoAdvance(settings.autoAdvance !== undefined ? settings.autoAdvance : true);
-          setHintsEnabled(settings.hintsEnabled !== undefined ? settings.hintsEnabled : true);
-          setMusicEnabled(settings.musicEnabled !== undefined ? settings.musicEnabled : false);
-          setEffectsEnabled(settings.effectsEnabled !== undefined ? settings.effectsEnabled : true);
-          
-          // Validate theme before setting it
-          const validThemes = ["light", "dark", "charcoal", "emerald", "royal", "dark-red"];
-          if (settings.theme && validThemes.includes(settings.theme)) {
-            setTheme(settings.theme);
-          } else if (settings.theme === "default") {
-            // If it's "default", sync DB with the currently resolved theme or default
-            setTheme("dark-red");
-            saveSettings({ theme: "dark-red" });
-          }
-        }
-
-        if (user && !user.error) {
-          setPlayerName(user.username || "سارة");
-          setAvatar(user.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop");
-        }
-      } catch (err) {
-        console.error("Failed to load settings from DB:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadSettings();
-  }, [setTheme]);
-
-  const saveSettings = async (updates: any) => {
-    try {
-      await fetch("/api/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      });
-    } catch (err) {
-      console.error("Failed to save settings:", err);
-    }
-  };
-
-  const saveUserData = async (data: any) => {
-    try {
-      await fetch("/api/user", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-    } catch (err) {
-      console.error("Failed to save user data:", err);
-    }
-  };
+  }, []);
 
   const handleDifficultyChange = (d: string) => {
-    setDifficulty(d);
-    saveSettings({ difficulty: d });
+    updateSettings({ difficulty: d });
   };
 
   const handleTimeChange = (t: number) => {
-    setQuestionTime(t);
-    saveSettings({ questionTime: t });
+    updateSettings({ questionTime: t });
   };
 
   const handleVolumeChange = (v: number[]) => {
-    setVolume(v);
-    saveSettings({ volume: v[0] });
+    updateSettings({ volume: v[0] });
   };
 
   const handleAutoAdvanceChange = (checked: boolean) => {
-    setAutoAdvance(checked);
-    saveSettings({ autoAdvance: checked });
+    updateSettings({ autoAdvance: checked });
   };
 
   const handleHintsChange = (checked: boolean) => {
-    setHintsEnabled(checked);
-    saveSettings({ hintsEnabled: checked });
+    updateSettings({ hintsEnabled: checked });
   };
 
   const handleMusicChange = (checked: boolean) => {
-    setMusicEnabled(checked);
-    saveSettings({ musicEnabled: checked });
+    updateSettings({ musicEnabled: checked });
   };
 
   const handleEffectsChange = (checked: boolean) => {
-    setEffectsEnabled(checked);
-    saveSettings({ effectsEnabled: checked });
+    updateSettings({ effectsEnabled: checked });
   };
 
   const handlePlayerNameChange = (name: string) => {
-    setPlayerName(name);
-    saveUserData({ username: name });
+    updateUser({ username: name });
   };
 
   const handleAvatarChange = () => {
-    const newAvatar = prompt("أدخل رابط الصورة الجديدة:", avatar);
+    const newAvatar = prompt("أدخل رابط الصورة الجديدة:", user?.avatar || "");
     if (newAvatar && newAvatar.startsWith("http")) {
-      setAvatar(newAvatar);
-      saveUserData({ avatar: newAvatar });
+      updateUser({ avatar: newAvatar });
       toast.success("تم تحديث صورة الملف الشخصي");
     }
   };
@@ -222,19 +135,9 @@ export default function SettingsPage() {
     };
 
     setTheme("dark-red");
-    setDifficulty("medium");
-    setQuestionTime(30);
-    setVolume([80]);
-    setAutoAdvance(true);
-    setHintsEnabled(true);
-    setMusicEnabled(false);
-    setEffectsEnabled(true);
-    setPlayerName("سارة");
-    setAvatar("https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop");
-    
     await Promise.all([
-      saveSettings(defaultSettings),
-      saveUserData({ username: "سارة", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" })
+      updateSettings(defaultSettings),
+      updateUser({ username: "سارة", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" })
     ]);
 
     toast.success("تم إعادة تعيين جميع الإعدادات");
@@ -264,7 +167,7 @@ export default function SettingsPage() {
         <div className="relative group mt-4">
           <div className="w-28 h-28 rounded-full border-4 border-background shadow-2xl overflow-hidden ring-4 ring-primary/20 transition-transform group-hover:scale-105 duration-300">
             <img 
-              src={avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"} 
+              src={user?.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"} 
               alt="Profile" 
               className="w-full h-full object-cover"
             />
@@ -284,8 +187,7 @@ export default function SettingsPage() {
            </div>
            <div className="relative">
              <Input 
-              value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
+              defaultValue={user?.username}
               onBlur={(e) => handlePlayerNameChange(e.target.value)}
               className="h-14 bg-secondary/50 border-none rounded-2xl text-center font-bold text-xl focus-visible:ring-2 focus-visible:ring-primary/30 transition-all"
               placeholder="اسم اللاعب"
@@ -310,7 +212,7 @@ export default function SettingsPage() {
                 key={t.id}
                 onClick={() => {
                   setTheme(t.id);
-                  saveSettings({ theme: t.id });
+                  updateSettings({ theme: t.id });
                   toast.info(`تم تفعيل ثيم ${t.name}`);
                 }}
                 className={cn(
@@ -355,7 +257,7 @@ export default function SettingsPage() {
                      onClick={() => handleDifficultyChange(d)}
                      className={cn(
                        "px-4 py-2 rounded-xl text-xs font-bold transition-all",
-                       difficulty === d 
+                       settings?.difficulty === d 
                         ? "bg-primary text-white shadow-md shadow-primary/20" 
                         : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                      )}
@@ -375,7 +277,7 @@ export default function SettingsPage() {
                     onClick={() => handleTimeChange(t)}
                     className={cn(
                       "w-12 h-10 rounded-xl text-xs font-bold transition-all",
-                      questionTime === t 
+                      settings?.questionTime === t 
                         ? "bg-primary text-white shadow-md shadow-primary/20" 
                         : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                     )}
@@ -389,7 +291,7 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between p-5">
               <Switch 
-                  checked={autoAdvance} 
+                  checked={settings?.autoAdvance} 
                   onCheckedChange={handleAutoAdvanceChange} 
               />
               <div className="text-right">
@@ -400,7 +302,7 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between p-5">
               <Switch 
-                  checked={hintsEnabled} 
+                  checked={settings?.hintsEnabled} 
                   onCheckedChange={handleHintsChange} 
               />
               <p className="text-sm font-bold">تفعيل التلميحات الذكية</p>
@@ -418,7 +320,7 @@ export default function SettingsPage() {
           <div className="space-y-4 bg-card p-6 rounded-[2rem] border border-border/50 shadow-sm">
             <div className="flex items-center justify-between">
               <Switch 
-                  checked={musicEnabled} 
+                  checked={settings?.musicEnabled} 
                   onCheckedChange={handleMusicChange} 
               />
               <div className="flex items-center gap-3">
@@ -431,7 +333,7 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between">
               <Switch 
-                  checked={effectsEnabled} 
+                  checked={settings?.effectsEnabled} 
                   onCheckedChange={handleEffectsChange} 
               />
               <div className="flex items-center gap-3">
@@ -444,11 +346,11 @@ export default function SettingsPage() {
 
             <div className="space-y-4 pt-4 border-t border-border/30">
                <div className="flex justify-between items-center">
-                 <span className="text-sm font-bold text-primary">{volume}%</span>
+                 <span className="text-sm font-bold text-primary">{settings?.volume}%</span>
                  <span className="text-sm font-bold">مستوى الصوت العام</span>
                </div>
                <Slider 
-                value={volume} 
+                value={[settings?.volume || 80]} 
                 onValueChange={handleVolumeChange} 
                 max={100} 
                 step={1} 
