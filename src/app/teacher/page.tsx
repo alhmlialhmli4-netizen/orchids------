@@ -309,25 +309,25 @@ export default function TeacherMode() {
   };
 
   return (
-    <div className="max-w-full overflow-x-hidden px-4 md:px-6 space-y-8 py-4 pb-20 mx-auto container" dir="rtl">
+    <div className="w-full max-w-5xl mx-auto px-3 md:px-6 space-y-6 md:space-y-8 py-4 pb-20 overflow-x-hidden" dir="rtl">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white hover:bg-secondary/80 transition-colors">
-          <ChevronRight size={24} />
+      <div className="flex items-center justify-between px-1">
+        <Link href="/" className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-secondary text-white hover:bg-secondary/80 transition-colors">
+          <ChevronRight size={22} md-size={24} />
         </Link>
         <h1 className="text-xl md:text-2xl font-black">لوحة التحكم</h1>
-        <div className="w-10" />
+        <div className="w-9 md:w-10" />
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-3 h-12 md:h-14 bg-secondary/50 rounded-xl md:rounded-2xl p-1 mb-6 md:mb-8">
-          <TabsTrigger value="questions" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-xs md:text-sm font-bold transition-all">
+        <TabsList className="w-full grid grid-cols-3 h-11 md:h-14 bg-secondary/50 rounded-xl md:rounded-2xl p-1 mb-6 md:mb-8">
+          <TabsTrigger value="questions" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-[10px] md:text-sm font-bold transition-all">
             الأسئلة
           </TabsTrigger>
-          <TabsTrigger value="classifications" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-xs md:text-sm font-bold transition-all">
+          <TabsTrigger value="classifications" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-[10px] md:text-sm font-bold transition-all">
             التصنيفات
           </TabsTrigger>
-          <TabsTrigger value="models" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-xs md:text-sm font-bold transition-all">
+          <TabsTrigger value="models" className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white text-[10px] md:text-sm font-bold transition-all">
             النماذج
           </TabsTrigger>
         </TabsList>
