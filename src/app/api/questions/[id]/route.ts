@@ -1,0 +1,62 @@
+import { db } from "@/lib/db";
+import { questions } from "@/lib/db/schema";
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const { text, subject, type, level, term, topic, options, correctAnswer, status } = body;
+
+    const result = await db
+      .update(questions)
+      .set({
+        ...(text && { text }),
+        ...(subject && { subject }),
+        ...(type && { type }),
+        ...(level && { level }),
+        ...(term && { term }),
+        ...(topic && { topic }),
+        ...(options && { options: JSON.stringify(options) }),
+        ...(correctAnswer && { correctAnswer }),
+        ...(status && { status }),
+      })
+      .where(eq(questions.id, parseInt(id)))
+      .returning();
+
+    if (result.length === 0) {
+      return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(result[0]);
+  } catch (error) {
+    console.error("Failed to update question:", error);
+    return NextResponse.json({ error: "Failed to update question" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const { id } = await params;
+    const result = await db
+      .delete(questions)
+      .where(eq(questions.id, parseInt(id)))
+      .returning();
+
+    if (result.length === 0) {
+      return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: "Question deleted successfully" });
+  } catch (error) {
+    console.error("Failed to delete question:", error);
+    return NextResponse.json({ error: "Failed to delete question" }, { status: 500 });
+  }
+}
