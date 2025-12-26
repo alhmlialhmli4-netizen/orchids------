@@ -19,33 +19,43 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, loading } = useUserData();
 
-  const playerName = user?.username || (loading ? "..." : "المتسابق");
-  const points = user?.points || 0;
-  const coins = user?.coins || 0;
-  const gems = user?.gems || 0;
+    const playerName = user?.username || "المتسابق";
+    const points = user?.points || 0;
+    const coins = user?.coins || 0;
+    const gems = user?.gems || 0;
 
-  // Hide layout on specific pages like splash or quiz play
-  const isSplash = pathname === "/splash";
-  const isQuiz = pathname.startsWith("/quiz/play");
+    // Hide layout on specific pages like splash or quiz play
+    const isSplash = pathname === "/splash";
+    const isQuiz = pathname.startsWith("/quiz/play");
 
-  if (isSplash || isQuiz) return <>{children}</>;
+    if (isSplash || isQuiz) return <>{children}</>;
 
-  return (
-    <div className="min-h-screen bg-background text-foreground pb-32 transition-colors duration-300" dir="rtl">
-      <header className="p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar className="w-12 h-12 border-2 border-primary ring-2 ring-primary/20">
-              <AvatarImage src={user?.avatar || (loading ? "" : "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed")} />
-              <AvatarFallback className="bg-secondary">{playerName[0]}</AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground leading-none text-right">مرحباً بعودتك 👋</span>
-              <span className={`text-lg font-bold leading-tight ${loading ? 'animate-pulse bg-secondary rounded w-24 h-6 mt-1' : ''}`}>
-                {!loading && playerName}
-              </span>
+    return (
+      <div className="min-h-screen bg-background text-foreground pb-32 transition-colors duration-300" dir="rtl">
+        <header className="p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Avatar className="w-12 h-12 border-2 border-primary ring-2 ring-primary/20">
+                {loading ? (
+                  <div className="w-full h-full bg-secondary animate-pulse" />
+                ) : (
+                  <>
+                    <AvatarImage src={user?.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed"} />
+                    <AvatarFallback className="bg-secondary">{playerName[0]}</AvatarFallback>
+                  </>
+                )}
+              </Avatar>
+              <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground leading-none text-right">مرحباً بعودتك 👋</span>
+                {loading ? (
+                  <div className="h-6 w-24 bg-secondary animate-pulse rounded mt-1" />
+                ) : (
+                  <span className="text-lg font-bold leading-tight">
+                    {playerName}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
           <div className="flex gap-2">
             <button className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground transition-colors">
               <Bell size={20} />
