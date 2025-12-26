@@ -13,3 +13,33 @@ export const questions = sqliteTable("questions", {
   status: text("status").default("success"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
+
+export const userProfile = sqliteTable("user_profile", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().default("سارة"),
+  points: integer("points").notNull().default(0),
+  streak: integer("streak").notNull().default(0),
+  avatar: text("avatar").default("https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"),
+  level: integer("level").notNull().default(1),
+  exp: integer("exp").notNull().default(0),
+  lastActive: integer("last_active", { mode: "timestamp" }).$defaultFn(() => new Date()),
+});
+
+export const appSettings = sqliteTable("app_settings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  theme: text("theme").notNull().default("default"),
+  notificationsEnabled: integer("notifications_enabled", { mode: "boolean" }).default(true),
+  soundEnabled: integer("sound_enabled", { mode: "boolean" }).default(true),
+  language: text("language").default("ar"),
+});
+
+export const quizAttempts = sqliteTable("quiz_attempts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  subject: text("subject").notNull(),
+  score: integer("score").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  pointsEarned: integer("points_earned").notNull(),
+  type: text("type", { enum: ["win", "loss"] }).notNull(),
+  icon: text("icon").default("📝"),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+});
