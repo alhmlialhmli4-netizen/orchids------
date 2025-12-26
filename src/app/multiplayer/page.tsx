@@ -43,7 +43,9 @@ export default function MultiplayerPage() {
   const [opponentName, setOpponentName] = useState("المنافس");
 
   useEffect(() => {
-    const newPeer = new Peer();
+    const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const newPeer = new Peer(shortId);
+    
     newPeer.on("open", (id) => {
       setPeerId(id);
       setPeer(newPeer);
@@ -56,10 +58,49 @@ export default function MultiplayerPage() {
       setupConnection(conn);
     });
 
+    newPeer.on("error", (err) => {
+      console.error("Peer Error:", err);
+      if (err.type === "unavailable-id") {
+        // Retry with a different ID if collision occurs
+        const anotherId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const retryPeer = new Peer(anotherId);
+        setPeer(retryPeer);
+      } else {
+        toast.error("خطأ في الاتصال: " + err.type);
+      }
+    });
+
     return () => {
       newPeer.destroy();
     };
   }, []);
+
+  const copyToClipboard = (text: string) => {
+    try {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text)
+          .then(() => toast.success("تم نسخ الرمز!"))
+          .catch(() => {
+             // If direct write fails (e.g. iframe permissions)
+             const textArea = document.createElement("textarea");
+             textArea.value = text;
+             document.body.appendChild(textArea);
+             textArea.select();
+             try {
+               document.execCommand('copy');
+               toast.success("تم نسخ الرمز!");
+             } catch (err) {
+               toast.info(`الرمز هو: ${text}`);
+             }
+             document.body.removeChild(textArea);
+          });
+      } else {
+        toast.info(`الرمز هو: ${text}`);
+      }
+    } catch (e) {
+      toast.info(`الرمز هو: ${text}`);
+    }
+  };
 
   const setupConnection = (conn: any) => {
     conn.on("data", (data: any) => {
