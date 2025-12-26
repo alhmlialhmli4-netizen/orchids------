@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { userProfile } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await db.select().from(userProfile).limit(1);
