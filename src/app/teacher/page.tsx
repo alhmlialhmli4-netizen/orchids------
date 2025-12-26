@@ -70,6 +70,8 @@ export default function TeacherMode() {
   
   const [activeTab, setActiveTab] = useState("questions");
   
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   // Question Form State
   const [questionType, setQuestionType] = useState<"mcq" | "tf">("mcq");
   const [text, setText] = useState("");
