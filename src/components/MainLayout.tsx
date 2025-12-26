@@ -1,6 +1,6 @@
 "use client";
 
-import { MainLayoutWrapper } from "./MainLayoutWrapper";
+import React from "react";
 import { usePathname } from "next/navigation";
 import { useUserData } from "@/components/user-provider";
 import { AppHeader } from "./AppHeader";
