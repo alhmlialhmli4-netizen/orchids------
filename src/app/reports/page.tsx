@@ -5,11 +5,13 @@ import { Share2, Flame, Trophy, CheckCircle2, Target, TrendingUp, BookOpen, Brai
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { useUserData } from "@/components/user-provider";
 
 export default function ReportsPage() {
   const [activeTab, setActiveTab] = useState("week");
   const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [apiLoading, setApiLoading] = useState(true);
+  const { user, loading: userLoading } = useUserData();
 
   useEffect(() => {
     fetch("/api/reports")
@@ -17,30 +19,44 @@ export default function ReportsPage() {
       .then((json) => {
         if (json.error) throw new Error(json.error);
         setData(json);
-        setLoading(false);
+        setApiLoading(false);
       })
       .catch((err) => {
         console.error("Failed to fetch reports:", err);
-        setLoading(false);
-        setData({ user: { username: "المتسابق", points: 0, streak: 0, avatar: "" }, recentActivity: [], mastery: [] });
+        setApiLoading(false);
+        setData({ recentActivity: [], mastery: [] });
       });
   }, []);
 
-  if (loading) {
+  const isLoading = userLoading || apiLoading;
+
+  if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-        <p className="text-muted-foreground font-bold">جاري تحميل تقاريرك...</p>
+      <div className="space-y-8 py-4 animate-pulse">
+        <div className="flex items-center justify-between">
+          <div className="w-10 h-10 rounded-full bg-secondary" />
+          <div className="space-y-2">
+            <div className="h-6 w-20 bg-secondary rounded mx-auto" />
+            <div className="h-3 w-32 bg-secondary rounded" />
+          </div>
+          <div className="w-12 h-12 rounded-full bg-secondary" />
+        </div>
+        <div className="h-12 bg-secondary rounded-2xl" />
+        <div className="grid grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="h-32 bg-secondary/50 rounded-3xl" />
+          ))}
+        </div>
       </div>
     );
   }
 
-  const user = data?.user || { username: "المتسابق", points: 0, streak: 0, avatar: "" };
+  const displayUser = user || { username: "المتسابق", points: 0, streak: 0, avatar: "", level: 1 };
   
   const summary = [
     { 
       label: "إجمالي النقاط", 
-      value: user.points >= 1000 ? `${(user.points / 1000).toFixed(1)}k` : user.points, 
+      value: displayUser.points >= 1000 ? `${(displayUser.points / 1000).toFixed(1)}k` : displayUser.points, 
       icon: <Zap size={20} />, 
       color: "text-orange-500", 
       bg: "bg-orange-500/10", 
@@ -64,7 +80,7 @@ export default function ReportsPage() {
     },
     { 
       label: "سلسلة الحماسة", 
-      value: `${user.streak} يوم`, 
+      value: `${displayUser.streak} يوم`, 
       icon: <Flame size={20} />, 
       color: "text-orange-600", 
       bg: "bg-orange-600/10", 
@@ -74,8 +90,8 @@ export default function ReportsPage() {
 
   const mastery = data?.mastery?.map((m: any) => ({
     subject: m.subject,
-    progress: Math.round(m.avgScore),
-    color: m.avgScore > 80 ? "bg-primary" : m.avgScore > 60 ? "bg-orange-500" : "bg-red-500"
+    progress: Math.round(Number(m.avgScore)),
+    color: Number(m.avgScore) > 80 ? "bg-primary" : Number(m.avgScore) > 60 ? "bg-orange-500" : "bg-red-500"
   })) || [];
 
   const recentActivity = data?.recentActivity?.map((a: any) => ({
@@ -95,15 +111,15 @@ export default function ReportsPage() {
         </button>
         <div className="text-center">
           <h1 className="text-xl font-bold">تقريري</h1>
-          <p className="text-[10px] text-muted-foreground font-bold">استمري في التقدم، {user.username}!</p>
+          <p className="text-[10px] text-muted-foreground font-bold">استمري في التقدم، {displayUser.username}!</p>
         </div>
         <div className="relative">
           <Avatar className="w-12 h-12 border-2 border-primary">
-            <AvatarImage src={user.avatar} />
-            <AvatarFallback>{user.username[0]}</AvatarFallback>
+            <AvatarImage src={displayUser.avatar} />
+            <AvatarFallback>{displayUser.username[0]}</AvatarFallback>
           </Avatar>
           <div className="absolute -bottom-1 -right-1 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border-2 border-background">
-            {user.level} م
+            {displayUser.level} م
           </div>
         </div>
       </div>
