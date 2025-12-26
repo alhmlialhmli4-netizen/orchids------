@@ -22,7 +22,7 @@ export default function ReportsPage() {
       .catch((err) => {
         console.error("Failed to fetch reports:", err);
         setLoading(false);
-        setData({ user: { username: "سارة", points: 0, streak: 0, avatar: "" }, recentActivity: [], mastery: [] });
+        setData({ user: { username: "المتسابق", points: 0, streak: 0, avatar: "" }, recentActivity: [], mastery: [] });
       });
   }, []);
 
@@ -35,7 +35,7 @@ export default function ReportsPage() {
     );
   }
 
-  const user = data?.user || { username: "سارة", points: 0, streak: 0, avatar: "" };
+  const user = data?.user || { username: "المتسابق", points: 0, streak: 0, avatar: "" };
   
   const summary = [
     { 
