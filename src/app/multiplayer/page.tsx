@@ -226,15 +226,15 @@ export default function MultiplayerPage() {
             <QrCode className="text-primary" size={40} />
           </div>
           
-          <div className="space-y-4 text-right">
-            <label className="font-bold text-sm mr-2">أدخل رمز الغرفة</ts-ignore>
-            <Input 
-              value={targetId}
-              onChange={(e) => setTargetId(e.target.value)}
-              placeholder="مثلاً: A1B2C3"
-              className="h-16 bg-secondary border-none rounded-2xl text-center text-2xl font-black uppercase tracking-widest"
-            />
-          </div>
+            <div className="space-y-4 text-right">
+              <label className="font-bold text-sm mr-2">أدخل رمز الغرفة</label>
+              <Input 
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                placeholder="مثلاً: A1B2C3"
+                className="h-16 bg-secondary border-none rounded-2xl text-center text-2xl font-black uppercase tracking-widest"
+              />
+            </div>
 
           <Button 
             onClick={connectToPeer}
