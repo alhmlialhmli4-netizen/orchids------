@@ -9,30 +9,30 @@ import { usePathname } from "next/navigation";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [playerName, setPlayerName] = useState("أحمد محمد");
+  const [user, setUser] = useState<any>(null);
   
+  const fetchUser = async () => {
+    try {
+      const res = await fetch("/api/user");
+      const data = await res.json();
+      if (data && !data.error) {
+        setUser(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch user:", err);
+    }
+  };
+
   useEffect(() => {
-    const savedName = localStorage.getItem("player_name");
-    if (savedName) setPlayerName(savedName);
-
-    // Listen for storage changes to update name in real-time if changed in settings
-    const handleStorage = () => {
-      const name = localStorage.getItem("player_name");
-      if (name) setPlayerName(name);
-    };
-
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    fetchUser();
+    
+    // Check periodically for updates
+    const interval = setInterval(fetchUser, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  // Check periodically or use a custom event if storage event doesn't fire on same tab
-  useEffect(() => {
-      const interval = setInterval(() => {
-        const name = localStorage.getItem("player_name");
-        if (name && name !== playerName) setPlayerName(name);
-      }, 1000);
-      return () => clearInterval(interval);
-  }, [playerName]);
+  const playerName = user?.username || "سارة";
+  const points = user?.points || 0;
 
   // Hide layout on specific pages like splash or quiz play
   const isSplash = pathname === "/splash";
