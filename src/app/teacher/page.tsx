@@ -279,7 +279,15 @@ export default function TeacherMode() {
     setNewItemName(item.name);
     if (type === 'subjects') setNewItemIcon(item.icon || "📚");
     setEditingMetadata({ id: item.id, type });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    // Scroll to the specific section instead of top of page
+    const refs = {
+      'subjects': subjectsRef,
+      'academic-levels': levelsRef,
+      'terms': termsRef
+    };
+    
+    refs[type]?.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const downloadTemplate = () => {
