@@ -95,7 +95,6 @@ function MultiplayerContent() {
       setGameState("playing");
       toast.success("تم اتصال اللاعب الآخر!");
       setupConnection(conn);
-      // Wait for connection to open before sending questions
       conn.on("open", () => {
         conn.send({ type: "init_game", questions, mode: selectedMode });
       });
@@ -104,14 +103,7 @@ function MultiplayerContent() {
     return () => {
       if (newPeer) newPeer.destroy();
     };
-  }, []); // Run once on mount
-
-  // Sync questions when hosting and player connects
-  useEffect(() => {
-    if (connection && gameState === "playing" && questions.length > 0) {
-      connection.send({ type: "init_game", questions, mode: selectedMode });
-    }
-  }, [connection, gameState, questions, selectedMode]);
+  }, []);
 
   const handleCopyCode = async () => {
     try {
@@ -152,7 +144,7 @@ function MultiplayerContent() {
         setSelectedMode(data.mode);
         setGameState("playing");
       } else if (data.type === "score_update") {
-        setScore(prev => ({ ...prev, opponent: data.score }));
+        setScore((prev: any) => ({ ...prev, opponent: data.score }));
       } else if (data.type === "next_question") {
         setCurrentQuestionIndex(data.index);
         setCurrentQuestion(questions[data.index]);
@@ -188,7 +180,7 @@ function MultiplayerContent() {
     const isCorrect = answer === currentQuestion?.correctAnswer;
     const points = isCorrect ? 10 : 0;
     const newScore = score.me + points;
-    setScore(prev => ({ ...prev, me: newScore }));
+    setScore((prev: any) => ({ ...prev, me: newScore }));
     
     if (connection) {
       connection.send({ type: "score_update", score: newScore });
@@ -200,7 +192,6 @@ function MultiplayerContent() {
       toast.error("إجابة خاطئة!");
     }
 
-    // Move to next question after 1.5s
     setTimeout(() => {
       const nextIndex = currentQuestionIndex + 1;
       if (questions && nextIndex < questions.length) {
@@ -222,7 +213,7 @@ function MultiplayerContent() {
           <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
             <ChevronRight size={24} />
           </Link>
-          <h1 className="text-xl font-bold">اللعب الجماعي (WebRTC)</h1>
+          <h1 className="text-xl font-bold">اللعب الجماعي</h1>
           <div className="w-10 h-10" />
         </div>
 
@@ -238,14 +229,14 @@ function MultiplayerContent() {
           <div className="grid grid-cols-2 gap-4">
             <Button 
               onClick={() => setGameState("hosting")}
-              className="h-16 rounded-2xl bg-primary text-lg font-bold gap-2"
+              className="h-16 rounded-2xl bg-primary text-lg font-bold"
             >
               إنشاء غرفة
             </Button>
             <Button 
               onClick={() => setGameState("joining")}
               variant="secondary"
-              className="h-16 rounded-2xl text-lg font-bold gap-2"
+              className="h-16 rounded-2xl text-lg font-bold"
             >
               انضمام لغرفة
             </Button>
@@ -334,15 +325,15 @@ function MultiplayerContent() {
             <QrCode className="text-primary" size={40} />
           </div>
           
-            <div className="space-y-4 text-right">
-              <label className="font-bold text-sm mr-2">أدخل رمز الغرفة</label>
-              <Input 
-                value={targetId}
-                onChange={(e) => setTargetId(e.target.value)}
-                placeholder="مثلاً: A1B2C3"
-                className="h-16 bg-secondary border-none rounded-2xl text-center text-2xl font-black uppercase tracking-widest"
-              />
-            </div>
+          <div className="space-y-4 text-right">
+            <p className="font-bold text-sm mr-2 text-right">أدخل رمز الغرفة</p>
+            <Input 
+              value={targetId}
+              onChange={(e) => setTargetId(e.target.value)}
+              placeholder="مثلاً: A1B2C3"
+              className="h-16 bg-secondary border-none rounded-2xl text-center text-2xl font-black uppercase tracking-widest"
+            />
+          </div>
 
           <Button 
             onClick={connectToPeer}
@@ -366,7 +357,6 @@ function MultiplayerContent() {
 
     return (
       <div className="space-y-8 py-4" dir="rtl">
-        {/* Battle Header */}
         <div className="flex items-center justify-between bg-card p-4 rounded-[2rem] border border-white/5 relative overflow-hidden">
           <div className="absolute inset-0 bg-primary/5 -z-10" />
           
@@ -394,7 +384,6 @@ function MultiplayerContent() {
           </div>
         </div>
 
-        {/* Question Area */}
         <div className="bg-card rounded-[2.5rem] p-8 border border-white/5 space-y-8 min-h-[400px] flex flex-col justify-center text-center">
           <h2 className="text-2xl font-black leading-tight">{currentQuestion?.text || "جاري تحميل السؤال..."}</h2>
           
@@ -404,7 +393,7 @@ function MultiplayerContent() {
                 key={i}
                 onClick={() => handleAnswer(option)} 
                 variant="secondary" 
-                className="h-16 rounded-2xl text-lg font-bold hover:bg-primary/10 hover:border-primary/20 transition-all"
+                className="h-16 rounded-2xl text-lg font-bold"
               >
                 {option}
               </Button>
