@@ -1,11 +1,12 @@
 "use client";
 
+import React, { memo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, BarChart2, Play, ShoppingBag, Bug } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function BottomNav() {
+export const BottomNav = memo(function BottomNav() {
   const pathname = usePathname();
 
     const navItems = [
