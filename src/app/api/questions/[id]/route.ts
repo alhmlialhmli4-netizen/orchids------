@@ -5,20 +5,25 @@ import { eq } from "drizzle-orm";
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-    try {
-      const { id } = await params;
-      const body = await request.json();
-      const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
+  try {
+    const { id } = await params;
+    const qId = parseInt(id);
 
-      // Check if it's a system question
-      const existing = await db.select().from(questions).where(eq(questions.id, parseInt(id))).limit(1);
-      if (existing.length > 0 && existing[0].isSystem) {
-        return NextResponse.json({ error: "Cannot modify system questions" }, { status: 403 });
-      }
+    if (isNaN(qId)) {
+      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+    }
 
-      const result = await db
+    const body = await request.json();
+    const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
+
+    const existing = await db.select().from(questions).where(eq(questions.id, qId)).limit(1);
+    if (existing.length > 0 && existing[0].isSystem) {
+      return NextResponse.json({ error: "Cannot modify system questions" }, { status: 403 });
+    }
+
+    const result = await db
       .update(questions)
       .set({
         ...(text && { text }),
@@ -31,7 +36,7 @@ export async function PATCH(
         ...(correctAnswer && { correctAnswer }),
         ...(status && { status }),
       })
-      .where(eq(questions.id, parseInt(id)))
+      .where(eq(questions.id, qId))
       .returning();
 
     if (result.length === 0) {
@@ -47,20 +52,24 @@ export async function PATCH(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
+    const qId = parseInt(id);
 
-    // Check if it's a system question
-    const existing = await db.select().from(questions).where(eq(questions.id, parseInt(id))).limit(1);
+    if (isNaN(qId)) {
+      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+    }
+
+    const existing = await db.select().from(questions).where(eq(questions.id, qId)).limit(1);
     if (existing.length > 0 && existing[0].isSystem) {
       return NextResponse.json({ error: "Cannot delete system questions" }, { status: 403 });
     }
 
     const result = await db
       .delete(questions)
-      .where(eq(questions.id, parseInt(id)))
+      .where(eq(questions.id, qId))
       .returning();
 
     if (result.length === 0) {
