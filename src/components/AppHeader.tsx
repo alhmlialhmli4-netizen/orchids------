@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useMemo } from "react";
+import React, { memo, useMemo, useState, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Bell, Settings, Star, Coins, Gem, Zap, Trophy, Crown, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -10,6 +10,34 @@ import { cn } from "@/lib/utils";
 interface AppHeaderProps {
   user: any;
   loading: boolean;
+}
+
+function UnreadBadge() {
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const checkNotifications = async () => {
+      try {
+        const res = await fetch("/api/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          const unread = data.filter((n: any) => !n.isRead).length;
+          setUnreadCount(unread);
+        }
+      } catch (e) {}
+    };
+    checkNotifications();
+    const interval = setInterval(checkNotifications, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (unreadCount === 0) return null;
+
+  return (
+    <div className="absolute -top-1 -left-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-black text-white border-2 border-background animate-bounce">
+      {unreadCount > 9 ? "+9" : unreadCount}
+    </div>
+  );
 }
 
 export const AppHeader = memo(function AppHeader({ user, loading }: AppHeaderProps) {
@@ -65,18 +93,18 @@ export const AppHeader = memo(function AppHeader({ user, loading }: AppHeaderPro
             )}
           </div>
         </div>
-          <div className="flex gap-2">
-            <Link href="/notifications" className="relative w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
-              <Bell size={22} />
-              <UnreadBadge />
-            </Link>
-            <Link href="/settings" className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
-              <Settings size={22} />
-            </Link>
-          </div>
+        <div className="flex gap-2">
+          <Link href="/notifications" className="relative w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
+            <Bell size={22} />
+            <UnreadBadge />
+          </Link>
+          <Link href="/settings" className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all active:scale-95 border border-white/5">
+            <Settings size={22} />
+          </Link>
         </div>
+      </div>
 
-        <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4">
         {/* Level Progress */}
         <div className="flex-1 bg-secondary/30 rounded-2xl p-2 px-3 border border-white/5 flex items-center gap-3">
           <div className="flex flex-col flex-1 gap-1">
@@ -102,34 +130,6 @@ export const AppHeader = memo(function AppHeader({ user, loading }: AppHeaderPro
     </header>
   );
 });
-
-function UnreadBadge() {
-  const [unreadCount, setUnreadCount] = React.useState(0);
-
-  React.useEffect(() => {
-    const checkNotifications = async () => {
-      try {
-        const res = await fetch("/api/notifications");
-        if (res.ok) {
-          const data = await res.json();
-          const unread = data.filter((n: any) => !n.isRead).length;
-          setUnreadCount(unread);
-        }
-      } catch (e) {}
-    };
-    checkNotifications();
-    const interval = setInterval(checkNotifications, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (unreadCount === 0) return null;
-
-  return (
-    <div className="absolute -top-1 -left-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-black text-white border-2 border-background animate-bounce">
-      {unreadCount > 9 ? "+9" : unreadCount}
-    </div>
-  );
-}
 
 function QuickStat({ icon, value, color }: { icon: React.ReactNode; value: number; color: string }) {
   return (
