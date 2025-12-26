@@ -77,18 +77,24 @@ export default function NotificationsPage() {
     }
   };
 
-  const clearAll = async () => {
-    if (!confirm("هل أنت متأكد من حذف جميع الإشعارات؟")) return;
-    try {
-      const res = await fetch("/api/notifications", { method: "DELETE" });
-      if (res.ok) {
-        setNotifications([]);
-        toast.success("تم مسح جميع الإشعارات");
-      }
-    } catch (error) {
-      toast.error("فشل مسح الإشعارات");
-    }
-  };
+    const clearAll = async () => {
+      toast("هل أنت متأكد من مسح جميع الإشعارات؟", {
+        action: {
+          label: "تأكيد المسح",
+          onClick: async () => {
+            try {
+              const res = await fetch("/api/notifications", { method: "DELETE" });
+              if (res.ok) {
+                setNotifications([]);
+                toast.success("تم مسح جميع الإشعارات");
+              }
+            } catch (error) {
+              toast.error("فشل مسح الإشعارات");
+            }
+          }
+        }
+      });
+    };
 
   const getIcon = (type: string) => {
     switch (type) {
