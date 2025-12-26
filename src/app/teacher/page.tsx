@@ -155,16 +155,17 @@ export default function TeacherMode() {
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          subjectId: selectedSubject,
-          type: questionType,
-          levelId: selectedLevel,
-          termId: selectedTerm,
-          topic: topic || "عام",
-          options: questionType === "mcq" ? options : ["صح", "خطأ"],
-          correctAnswer: selectedCorrect.toString(),
-        }),
+          body: JSON.stringify({
+            text,
+            subjectId: selectedSubject,
+            type: questionType,
+            levelId: selectedLevel,
+            termId: selectedTerm,
+            topic: topic || "عام",
+            unit: unit || "الوحدة الأولى",
+            options: questionType === "mcq" ? options : ["صح", "خطأ"],
+            correctAnswer: selectedCorrect.toString(),
+          }),
       });
 
       if (res.ok) {
