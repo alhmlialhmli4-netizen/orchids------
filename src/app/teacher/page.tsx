@@ -18,7 +18,8 @@ import {
   FileText,
   Upload,
   Settings2,
-  Info
+  Info,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,6 +54,8 @@ interface MetadataItem {
   isSystem?: boolean;
 }
 
+const EMOJI_OPTIONS = ["📚", "🧪", "📐", "🌍", "🧬", "📜", "💻", "🎨", "⚽", "🎼"];
+
 export default function TeacherMode() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [subjects, setSubjects] = useState<MetadataItem[]>([]);
@@ -78,6 +81,8 @@ export default function TeacherMode() {
 
   // Metadata Form State
   const [newItemName, setNewItemName] = useState("");
+  const [newItemIcon, setNewItemIcon] = useState("📚");
+  const [editingMetadata, setEditingMetadata] = useState<{ id: number, type: "subjects" | "academic-levels" | "terms" } | null>(null);
 
   useEffect(() => {
     fetchAllData();
@@ -105,9 +110,9 @@ export default function TeacherMode() {
       setLevels(lData);
       setTerms(tData);
 
-      if (sData.length > 0) setSelectedSubject(sData[0].id.toString());
-      if (lData.length > 0) setSelectedLevel(lData[0].id.toString());
-      if (tData.length > 0) setSelectedTerm(tData[0].id.toString());
+      if (sData.length > 0 && !selectedSubject) setSelectedSubject(sData[0].id.toString());
+      if (lData.length > 0 && !selectedLevel) setSelectedLevel(lData[0].id.toString());
+      if (tData.length > 0 && !selectedTerm) setSelectedTerm(tData[0].id.toString());
 
     } catch (error) {
       toast.error("فشل في تحميل البيانات");
@@ -209,22 +214,31 @@ export default function TeacherMode() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAddMetadata = async (type: "subjects" | "academic-levels" | "terms") => {
+  const handleAddOrEditMetadata = async (type: "subjects" | "academic-levels" | "terms") => {
     if (!newItemName) return toast.error("يرجى إدخال الاسم");
     try {
       setSubmitting(true);
-      const res = await fetch(`/api/${type}`, {
-        method: "POST",
+      const isEditing = editingMetadata && editingMetadata.type === type;
+      const url = isEditing ? `/api/${type}/${editingMetadata!.id}` : `/api/${type}`;
+      const method = isEditing ? "PATCH" : "POST";
+      
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newItemName, icon: "📚" })
+        body: JSON.stringify({ name: newItemName, icon: type === 'subjects' ? newItemIcon : undefined })
       });
+      
       if (res.ok) {
-        toast.success("تمت الإضافة بنجاح");
+        toast.success(isEditing ? "تم التعديل بنجاح" : "تمت الإضافة بنجاح");
         setNewItemName("");
+        setEditingMetadata(null);
         fetchAllData();
+      } else {
+        const error = await res.json();
+        toast.error(error.error || "حدث خطأ ما");
       }
     } catch (error) {
-      toast.error("فشل في الإضافة");
+      toast.error("فشل في العملية");
     } finally {
       setSubmitting(false);
     }
@@ -244,6 +258,13 @@ export default function TeacherMode() {
     } catch (error) {
       toast.error("خطأ في الاتصال");
     }
+  };
+
+  const handleEditMetadata = (item: MetadataItem, type: "subjects" | "academic-levels" | "terms") => {
+    setNewItemName(item.name);
+    if (type === 'subjects') setNewItemIcon(item.icon || "📚");
+    setEditingMetadata({ id: item.id, type });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const downloadTemplate = () => {
@@ -291,26 +312,34 @@ export default function TeacherMode() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full grid grid-cols-3 h-14 bg-secondary/50 rounded-2xl p-1 mb-8">
-          <TabsTrigger value="questions" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+          <TabsTrigger value="questions" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all">
             الأسئلة
           </TabsTrigger>
-          <TabsTrigger value="classifications" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+          <TabsTrigger value="classifications" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all">
             التصنيفات
           </TabsTrigger>
-          <TabsTrigger value="models" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+          <TabsTrigger value="models" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold transition-all">
             النماذج
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="questions" className="space-y-8 mt-0">
           {/* Create Section */}
-          <div className="space-y-4 bg-card/30 p-6 rounded-[2.5rem] border border-white/5">
-            <div className="flex items-center gap-2 text-primary mb-2">
-              <Plus size={20} />
-              <span className="text-lg font-black">{editingId ? "تعديل سؤال" : "إضافة سؤال جديد"}</span>
+          <div className="space-y-4 bg-card/30 p-6 rounded-[2.5rem] border border-white/5 shadow-xl">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-primary">
+                <Plus size={20} />
+                <span className="text-lg font-black">{editingId ? "تعديل سؤال" : "إضافة سؤال جديد"}</span>
+              </div>
+              {editingId && (
+                 <Button onClick={resetForm} variant="ghost" className="h-8 rounded-lg text-red-500 hover:bg-red-500/10">
+                   <X size={16} className="ml-1" />
+                   إلغاء التعديل
+                 </Button>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Select value={selectedLevel} onValueChange={setSelectedLevel}>
                 <SelectTrigger className="h-12 bg-secondary border-none rounded-2xl">
                   <SelectValue placeholder="المرحلة الدراسية" />
@@ -348,7 +377,7 @@ export default function TeacherMode() {
                 onClick={() => { setQuestionType("mcq"); setSelectedCorrect(null); }}
                 className={cn(
                   "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
-                  questionType === "mcq" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
+                  questionType === "mcq" ? "bg-primary text-white shadow-lg" : "text-muted-foreground hover:text-white"
                 )}
               >
                 اختيار من متعدد
@@ -357,7 +386,7 @@ export default function TeacherMode() {
                 onClick={() => { setQuestionType("tf"); setSelectedCorrect(null); }}
                 className={cn(
                   "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
-                  questionType === "tf" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
+                  questionType === "tf" ? "bg-primary text-white shadow-lg" : "text-muted-foreground hover:text-white"
                 )}
               >
                 صح أو خطأ
@@ -392,7 +421,7 @@ export default function TeacherMode() {
                         placeholder={`الخيار ${i + 1}`}
                         className="bg-transparent border-none h-8 p-0 focus-visible:ring-0 text-right text-base font-bold"
                       />
-                      <button onClick={() => setSelectedCorrect(i)} className="shrink-0">
+                      <button onClick={() => setSelectedCorrect(i)} className="shrink-0 transition-transform active:scale-90">
                         {selectedCorrect === i ? <CheckCircle2 className="text-primary" size={26} /> : <Circle className="text-muted-foreground/30" size={26} />}
                       </button>
                     </div>
@@ -405,7 +434,7 @@ export default function TeacherMode() {
                       key={i}
                       onClick={() => setSelectedCorrect(i)}
                       className={cn(
-                        "flex flex-col items-center justify-center p-6 rounded-3xl border-2 transition-all gap-3",
+                        "flex flex-col items-center justify-center p-6 rounded-3xl border-2 transition-all gap-3 active:scale-95",
                         selectedCorrect === i ? "bg-primary/10 border-primary text-primary" : "bg-secondary border-transparent text-muted-foreground"
                       )}
                     >
@@ -417,21 +446,14 @@ export default function TeacherMode() {
               )}
             </div>
 
-            <div className="flex gap-3 pt-2">
-              {editingId && (
-                <Button onClick={resetForm} variant="ghost" className="h-14 flex-1 rounded-2xl border-2 border-secondary font-bold">
-                  إلغاء
-                </Button>
-              )}
-              <Button 
-                onClick={handleAddQuestion}
-                disabled={submitting}
-                className="h-14 flex-[2] rounded-2xl bg-primary text-lg font-black shadow-xl shadow-primary/20 gap-3"
-              >
-                {submitting ? <Loader2 className="animate-spin" /> : (editingId ? <CheckCircle2 size={24} /> : <Plus size={24} />)}
-                {editingId ? "حفظ التعديلات" : "إضافة السؤال"}
-              </Button>
-            </div>
+            <Button 
+              onClick={handleAddQuestion}
+              disabled={submitting}
+              className="w-full h-14 rounded-2xl bg-primary text-lg font-black shadow-xl shadow-primary/20 gap-3 mt-4 transition-all active:scale-[0.98]"
+            >
+              {submitting ? <Loader2 className="animate-spin" /> : (editingId ? <CheckCircle2 size={24} /> : <Plus size={24} />)}
+              {editingId ? "حفظ التعديلات" : "إضافة السؤال"}
+            </Button>
           </div>
 
           {/* List Section */}
@@ -446,13 +468,13 @@ export default function TeacherMode() {
               </span>
             </div>
 
-            <div className="relative">
-              <Search className="absolute right-5 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+            <div className="relative group">
+              <Search className="absolute right-5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={20} />
               <Input 
                 value={searchQuery}
                 onChange={handleSearch}
                 placeholder="ابحث عن سؤال، مادة، أو موضوع..." 
-                className="pr-14 bg-card border border-white/5 h-14 rounded-2xl text-right text-base shadow-inner" 
+                className="pr-14 bg-card border border-white/5 h-14 rounded-2xl text-right text-base shadow-inner focus-visible:ring-primary/30" 
               />
             </div>
 
@@ -476,19 +498,18 @@ export default function TeacherMode() {
                 questions.map((q) => (
                   <div key={q.id} className="bg-card border border-white/5 rounded-[2rem] p-5 space-y-5 hover:border-primary/30 transition-all group shadow-sm">
                     <div className="flex items-start justify-between gap-6">
-                      <div className="flex flex-col gap-3">
-                        {!q.isSystem && (
+                      <div className="flex flex-col gap-2">
+                        {!q.isSystem ? (
                           <>
-                            <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm">
-                              <Trash2 size={18} />
-                            </button>
-                            <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
+                            <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm active:scale-90">
                               <Edit2 size={18} />
                             </button>
+                            <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm active:scale-90">
+                              <Trash2 size={18} />
+                            </button>
                           </>
-                        )}
-                        {q.isSystem && (
-                          <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary text-muted-foreground/50 cursor-not-allowed">
+                        ) : (
+                          <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-secondary text-muted-foreground/30 cursor-not-allowed">
                             <Settings2 size={18} />
                           </div>
                         )}
@@ -496,7 +517,8 @@ export default function TeacherMode() {
                       <div className="flex-1 text-right">
                         <div className="flex items-center justify-end gap-2 mb-2">
                            {q.isSystem && (
-                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500">
+                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500 flex items-center gap-1">
+                               <Settings2 size={10} />
                                نظامي
                              </span>
                            )}
@@ -541,32 +563,60 @@ export default function TeacherMode() {
         <TabsContent value="classifications" className="space-y-8 mt-0">
           <div className="grid gap-6">
             {/* Subjects Management */}
-            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
-              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
-                <BookOpen className="text-primary" />
-                إدارة المواد (المواد الدراسية)
-              </h3>
-              <div className="flex gap-2">
-                <Input 
-                  value={newItemName}
-                  onChange={(e) => setNewItemName(e.target.value)}
-                  placeholder="اسم المادة الجديدة..." 
-                  className="h-12 bg-secondary border-none rounded-xl text-right" 
-                />
-                <Button onClick={() => handleAddMetadata("subjects")} disabled={submitting} className="h-12 px-6 rounded-xl bg-primary font-bold">
-                  إضافة
-                </Button>
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-black flex items-center gap-2">
+                  <BookOpen className="text-primary" />
+                  إدارة المواد (المواد الدراسية)
+                </h3>
+                {editingMetadata?.type === 'subjects' && (
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                )}
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-4">
+              <div className="space-y-3">
+                <div className="flex gap-2">
+                  <div className="flex gap-1 bg-secondary p-1 rounded-xl overflow-x-auto max-w-[200px]">
+                    {EMOJI_OPTIONS.map(emoji => (
+                      <button 
+                        key={emoji} 
+                        onClick={() => setNewItemIcon(emoji)}
+                        className={cn(
+                          "w-8 h-8 flex items-center justify-center rounded-lg text-lg transition-all",
+                          newItemIcon === emoji ? "bg-primary shadow-inner" : "hover:bg-white/5"
+                        )}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <Input 
+                    value={newItemName}
+                    onChange={(e) => setNewItemName(e.target.value)}
+                    placeholder="اسم المادة..." 
+                    className="h-12 bg-secondary border-none rounded-xl text-right flex-1" 
+                  />
+                  <Button onClick={() => handleAddOrEditMetadata("subjects")} disabled={submitting} className="h-12 px-6 rounded-xl bg-primary font-bold">
+                    {editingMetadata?.type === 'subjects' ? 'حفظ' : 'إضافة'}
+                  </Button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                 {subjects.map(s => (
-                  <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                  <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-2">
-                      {!s.isSystem && (
-                        <button onClick={() => handleDeleteMetadata("subjects", s.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                          <Trash2 size={14} />
-                        </button>
+                      {!s.isSystem ? (
+                        <div className="flex gap-1">
+                          <button onClick={() => handleEditMetadata(s, "subjects")} className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
+                            <Edit2 size={14} />
+                          </button>
+                          <button onClick={() => handleDeleteMetadata("subjects", s.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <Settings2 size={14} className="text-muted-foreground/30 ml-2" />
                       )}
-                      <span className="text-xl opacity-50">{s.icon || "📚"}</span>
+                      <span className="text-xl opacity-80">{s.icon || "📚"}</span>
                     </div>
                     <span className="font-bold flex items-center gap-2">
                       {s.name}
@@ -578,11 +628,16 @@ export default function TeacherMode() {
             </div>
 
             {/* Levels Management */}
-            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
-              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
-                <GraduationCap className="text-purple-500" />
-                إدارة المراحل الدراسية
-              </h3>
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-black flex items-center gap-2">
+                  <GraduationCap className="text-purple-500" />
+                  إدارة المراحل الدراسية
+                </h3>
+                {editingMetadata?.type === 'academic-levels' && (
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                )}
+              </div>
               <div className="flex gap-2">
                 <Input 
                   value={newItemName}
@@ -590,18 +645,25 @@ export default function TeacherMode() {
                   placeholder="اسم المرحلة (مثلاً: الصف الثاني)" 
                   className="h-12 bg-secondary border-none rounded-xl text-right" 
                 />
-                <Button onClick={() => handleAddMetadata("academic-levels")} disabled={submitting} className="h-12 px-6 rounded-xl bg-purple-600 font-bold">
-                  إضافة
+                <Button onClick={() => handleAddOrEditMetadata("academic-levels")} disabled={submitting} className="h-12 px-6 rounded-xl bg-purple-600 font-bold">
+                  {editingMetadata?.type === 'academic-levels' ? 'حفظ' : 'إضافة'}
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                 {levels.map(l => (
-                  <div key={l.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                  <div key={l.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-2">
-                      {!l.isSystem && (
-                        <button onClick={() => handleDeleteMetadata("academic-levels", l.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                          <Trash2 size={14} />
-                        </button>
+                      {!l.isSystem ? (
+                        <div className="flex gap-1">
+                          <button onClick={() => handleEditMetadata(l, "academic-levels")} className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
+                            <Edit2 size={14} />
+                          </button>
+                          <button onClick={() => handleDeleteMetadata("academic-levels", l.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <Settings2 size={14} className="text-muted-foreground/30 ml-2" />
                       )}
                     </div>
                     <span className="font-bold flex items-center gap-2">
@@ -614,11 +676,16 @@ export default function TeacherMode() {
             </div>
 
             {/* Terms Management */}
-            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
-              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
-                <Calendar className="text-orange-500" />
-                إدارة الفصول الدراسية
-              </h3>
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-black flex items-center gap-2">
+                  <Calendar className="text-orange-500" />
+                  إدارة الفصول الدراسية
+                </h3>
+                {editingMetadata?.type === 'terms' && (
+                  <Button onClick={() => { setEditingMetadata(null); setNewItemName(""); }} variant="ghost" size="sm" className="text-red-500 h-8">إلغاء</Button>
+                )}
+              </div>
               <div className="flex gap-2">
                 <Input 
                   value={newItemName}
@@ -626,18 +693,25 @@ export default function TeacherMode() {
                   placeholder="اسم الفصل (مثلاً: الترم الصيفي)" 
                   className="h-12 bg-secondary border-none rounded-xl text-right" 
                 />
-                <Button onClick={() => handleAddMetadata("terms")} disabled={submitting} className="h-12 px-6 rounded-xl bg-orange-600 font-bold">
-                  إضافة
+                <Button onClick={() => handleAddOrEditMetadata("terms")} disabled={submitting} className="h-12 px-6 rounded-xl bg-orange-600 font-bold">
+                  {editingMetadata?.type === 'terms' ? 'حفظ' : 'إضافة'}
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                 {terms.map(t => (
-                  <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                  <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-2">
-                      {!t.isSystem && (
-                        <button onClick={() => handleDeleteMetadata("terms", t.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                          <Trash2 size={14} />
-                        </button>
+                      {!t.isSystem ? (
+                        <div className="flex gap-1">
+                          <button onClick={() => handleEditMetadata(t, "terms")} className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all active:scale-90">
+                            <Edit2 size={14} />
+                          </button>
+                          <button onClick={() => handleDeleteMetadata("terms", t.id)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-90">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <Settings2 size={14} className="text-muted-foreground/30 ml-2" />
                       )}
                     </div>
                     <span className="font-bold flex items-center gap-2">
@@ -653,7 +727,7 @@ export default function TeacherMode() {
 
         <TabsContent value="models" className="space-y-8 mt-0">
           <div className="grid gap-6">
-            <div className="bg-card border border-white/5 rounded-[2.5rem] p-8 space-y-6 text-center">
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-8 space-y-6 text-center shadow-xl">
               <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
                 <FileText size={40} />
               </div>
@@ -663,14 +737,14 @@ export default function TeacherMode() {
                   حمل ملف JSON الجاهز لتعبئة الأسئلة دفعة واحدة ثم رفعه للمنصة بسهولة.
                 </p>
               </div>
-              <Button onClick={downloadTemplate} variant="outline" className="w-full h-16 rounded-2xl border-2 border-primary/20 hover:bg-primary/5 gap-3 text-lg font-black">
+              <Button onClick={downloadTemplate} variant="outline" className="w-full h-16 rounded-2xl border-2 border-primary/20 hover:bg-primary/5 gap-3 text-lg font-black transition-all active:scale-[0.98]">
                 <Download size={24} />
                 تحميل القالب (JSON)
               </Button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4 shadow-md">
                 <div className="w-12 h-12 bg-green-500/10 rounded-2xl flex items-center justify-center text-green-500">
                   <Upload size={24} />
                 </div>
@@ -702,13 +776,13 @@ export default function TeacherMode() {
                     };
                     reader.readAsText(file);
                   }} />
-                  <div className="w-full py-3 bg-secondary rounded-xl text-center text-xs font-black cursor-pointer hover:bg-secondary/80">
+                  <div className="w-full py-3 bg-secondary rounded-xl text-center text-xs font-black cursor-pointer hover:bg-secondary/80 transition-colors">
                     اختر ملف
                   </div>
                 </label>
               </div>
 
-              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4">
+              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4 shadow-md">
                 <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500">
                   <Download size={24} />
                 </div>
@@ -722,13 +796,13 @@ export default function TeacherMode() {
                   document.body.appendChild(downloadAnchorNode);
                   downloadAnchorNode.click();
                   downloadAnchorNode.remove();
-                }} variant="secondary" className="w-full py-3 h-auto bg-secondary rounded-xl text-xs font-black">
+                }} variant="secondary" className="w-full py-3 h-auto bg-secondary rounded-xl text-xs font-black transition-all active:scale-[0.98]">
                   تصدير الآن
                 </Button>
               </div>
             </div>
 
-            <div className="bg-secondary/30 rounded-[2rem] p-6 flex gap-4 items-start border border-white/5">
+            <div className="bg-secondary/30 rounded-[2rem] p-6 flex gap-4 items-start border border-white/5 shadow-inner">
               <div className="p-2 bg-primary/20 rounded-lg text-primary">
                 <Settings2 size={20} />
               </div>
