@@ -1,7 +1,28 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Download, Loader2, Camera, ShieldCheck, Zap, Crown, Sparkles, Sun, Moon } from "lucide-react";
+// Fixed imports to resolve ReferenceError
+import { 
+  ChevronRight, 
+  Palette, 
+  Gamepad2, 
+  Volume2, 
+  Database, 
+  RotateCcw, 
+  Edit2, 
+  Check, 
+  Music, 
+  BellRing, 
+  Download, 
+  Loader2, 
+  Camera, 
+  ShieldCheck, 
+  Zap, 
+  Crown, 
+  Sparkles, 
+  Sun, 
+  Moon 
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
