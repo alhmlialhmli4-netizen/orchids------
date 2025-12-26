@@ -74,11 +74,29 @@ export default function SettingsPage() {
   };
 
   const handleAvatarChange = () => {
-    const newAvatar = prompt("أدخل رابط الصورة الجديدة:", user?.avatar || "");
-    if (newAvatar && newAvatar.startsWith("http")) {
-      updateUser({ avatar: newAvatar });
-      toast.success("تم تحديث صورة الملف الشخصي");
+    document.getElementById("avatar-upload")?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 2 ميجابايت");
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
+      try {
+        await updateUser({ avatar: base64 });
+        toast.success("تم تحديث صورة الملف الشخصي بنجاح");
+      } catch (err) {
+        toast.error("فشل في تحديث الصورة");
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const themes = [
