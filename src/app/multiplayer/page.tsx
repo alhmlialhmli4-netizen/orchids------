@@ -43,12 +43,15 @@ function MultiplayerContent() {
   const [currentQuestion, setCurrentQuestion] = useState<any>(null);
   const [score, setScore] = useState({ me: 0, opponent: 0 });
   const [opponentName, setOpponentName] = useState("المنافس");
+  const questionsRef = useRef<any[]>([]);
 
   const fetchQuestions = async () => {
     try {
       const res = await fetch("/api/questions");
       const data = await res.json();
-      setQuestions(Array.isArray(data) ? data : []);
+      const fetchedQuestions = Array.isArray(data) ? data : [];
+      setQuestions(fetchedQuestions);
+      questionsRef.current = fetchedQuestions;
     } catch (error) {
       console.error("Error fetching questions:", error);
     }
@@ -56,16 +59,19 @@ function MultiplayerContent() {
 
   const setupConnection = (conn: any) => {
     conn.on("data", (data: any) => {
+      console.log("Received data:", data.type);
       if (data.type === "init_game") {
         setQuestions(data.questions);
+        questionsRef.current = data.questions;
         setCurrentQuestion(data.questions[0]);
+        setCurrentQuestionIndex(0);
         setSelectedMode(data.mode);
         setGameState("playing");
       } else if (data.type === "score_update") {
         setScore((prev: any) => ({ ...prev, opponent: data.score }));
       } else if (data.type === "next_question") {
         setCurrentQuestionIndex(data.index);
-        setCurrentQuestion(questions[data.index]);
+        setCurrentQuestion(questionsRef.current[data.index]);
       }
     });
 
@@ -104,11 +110,27 @@ function MultiplayerContent() {
 
     newPeer.on("connection", (conn) => {
       setConnection(conn);
-      setGameState("playing");
-      toast.success("تم اتصال اللاعب الآخر!");
       setupConnection(conn);
+      
       conn.on("open", () => {
-        conn.send({ type: "init_game", questions, mode: selectedMode });
+        toast.success("تم اتصال اللاعب الآخر!");
+        // Ensure questions are loaded before starting
+        const startPlay = () => {
+          if (questionsRef.current.length > 0) {
+            conn.send({ 
+              type: "init_game", 
+              questions: questionsRef.current, 
+              mode: selectedMode 
+            });
+            setCurrentQuestion(questionsRef.current[0]);
+            setCurrentQuestionIndex(0);
+            setGameState("playing");
+          } else {
+            toast.info("جاري تجهيز الأسئلة...");
+            setTimeout(startPlay, 1000);
+          }
+        };
+        startPlay();
       });
     });
 
