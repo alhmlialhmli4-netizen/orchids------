@@ -75,7 +75,7 @@ export default function StorePage() {
     { id: 2, name: "مستكشف الفضاء", price: 1500, color: "bg-indigo-500/20", icon: "🚀" },
   ];
 
-  if (loading) {
+  if (loading && !user) {
     return (
       <div className="space-y-8 py-4 animate-pulse" dir="rtl">
         <div className="flex items-center justify-between">
