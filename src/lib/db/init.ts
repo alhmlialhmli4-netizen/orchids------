@@ -38,8 +38,14 @@ async function init() {
     CREATE TABLE IF NOT EXISTS app_settings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       theme TEXT NOT NULL DEFAULT 'default',
+      difficulty TEXT NOT NULL DEFAULT 'medium',
+      question_time INTEGER NOT NULL DEFAULT 30,
+      volume INTEGER NOT NULL DEFAULT 80,
+      auto_advance INTEGER DEFAULT 1,
+      hints_enabled INTEGER DEFAULT 1,
+      music_enabled INTEGER DEFAULT 0,
+      effects_enabled INTEGER DEFAULT 1,
       notifications_enabled INTEGER DEFAULT 1,
-      sound_enabled INTEGER DEFAULT 1,
       language TEXT DEFAULT 'ar'
     );
   `);
