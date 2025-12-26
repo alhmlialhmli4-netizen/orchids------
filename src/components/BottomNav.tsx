@@ -41,7 +41,7 @@ export function BottomNav() {
               href={item.href}
               className={cn(
                 "flex flex-col items-center gap-1 transition-colors",
-                isActive ? "text-primary font-bold" : "text-muted-foreground hover:text-white"
+                isActive ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"
               )}
             >
               <Icon size={24} />
