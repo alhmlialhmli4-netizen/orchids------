@@ -13,7 +13,7 @@ export function BottomNav() {
       { href: "/reports", icon: BarChart2, label: "التقارير" },
       { href: "/select-questions", icon: Play, label: "لعب", isCenter: true },
       { href: "/store", icon: ShoppingBag, label: "المتجر" },
-      { href: "/review", icon: Bug, label: "مراجعة" },
+      { href: "/review", icon: Bug, label: "الأخطاء" },
     ];
 
   return (
