@@ -1,31 +1,98 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Info, HelpCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ChevronRight, Palette, Gamepad2, Volume2, Database, RotateCcw, Edit2, Check, Music, BellRing, Info, HelpCircle, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useTheme } from "next-themes";
+import { toast } from "sonner";
 
 export default function SettingsPage() {
-  const [selectedTheme, setSelectedTheme] = useState("dark-red");
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  // Persistence logic
   const [difficulty, setDifficulty] = useState("medium");
   const [questionTime, setQuestionTime] = useState(30);
   const [volume, setVolume] = useState([80]);
+  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [hintsEnabled, setHintsEnabled] = useState(true);
+  const [musicEnabled, setMusicEnabled] = useState(false);
+  const [effectsEnabled, setEffectsEnabled] = useState(true);
+  const [playerName, setPlayerName] = useState("أحمد محمد");
+
+  useEffect(() => {
+    setMounted(true);
+    // Load from localStorage
+    const savedDifficulty = localStorage.getItem("quiz_difficulty");
+    if (savedDifficulty) setDifficulty(savedDifficulty);
+
+    const savedTime = localStorage.getItem("quiz_time");
+    if (savedTime) setQuestionTime(parseInt(savedTime));
+
+    const savedVolume = localStorage.getItem("quiz_volume");
+    if (savedVolume) setVolume([parseInt(savedVolume)]);
+
+    const savedAuto = localStorage.getItem("quiz_auto_advance");
+    if (savedAuto) setAutoAdvance(savedAuto === "true");
+
+    const savedHints = localStorage.getItem("quiz_hints");
+    if (savedHints) setHintsEnabled(savedHints === "true");
+
+    const savedMusic = localStorage.getItem("quiz_music");
+    if (savedMusic) setMusicEnabled(savedMusic === "true");
+
+    const savedEffects = localStorage.getItem("quiz_effects");
+    if (savedEffects) setEffectsEnabled(savedEffects === "true");
+
+    const savedName = localStorage.getItem("player_name");
+    if (savedName) setPlayerName(savedName);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    localStorage.setItem("quiz_difficulty", difficulty);
+    localStorage.setItem("quiz_time", questionTime.toString());
+    localStorage.setItem("quiz_volume", volume[0].toString());
+    localStorage.setItem("quiz_auto_advance", autoAdvance.toString());
+    localStorage.setItem("quiz_hints", hintsEnabled.toString());
+    localStorage.setItem("quiz_music", musicEnabled.toString());
+    localStorage.setItem("quiz_effects", effectsEnabled.toString());
+    localStorage.setItem("player_name", playerName);
+  }, [difficulty, questionTime, volume, autoAdvance, hintsEnabled, musicEnabled, effectsEnabled, playerName, mounted]);
 
   const themes = [
-    { id: "forest", name: "Forest", desc: "غابة خضراء", color: "bg-emerald-900" },
-    { id: "midnight", name: "Midnight", desc: "أزرق ليلي", color: "bg-blue-900" },
-    { id: "dark-red", name: "Dark Red", desc: "الافتراضي", color: "bg-red-900", active: true },
+    { id: "light", name: "Light", desc: "فاتح", color: "bg-zinc-100", icon: <Sun size={14} className="text-orange-500" /> },
+    { id: "dark", name: "Dark", desc: "غامق", color: "bg-zinc-900", icon: <Moon size={14} className="text-blue-400" /> },
+    { id: "dark-red", name: "Crimson", desc: "الافتراضي", color: "bg-red-950", active: true },
+    { id: "forest", name: "Forest", desc: "غابة خضراء", color: "bg-emerald-950" },
+    { id: "midnight", name: "Midnight", desc: "أزرق ليلي", color: "bg-blue-950" },
   ];
+
+  const handleReset = () => {
+    setTheme("dark-red");
+    setDifficulty("medium");
+    setQuestionTime(30);
+    setVolume([80]);
+    setAutoAdvance(true);
+    setHintsEnabled(true);
+    setMusicEnabled(false);
+    setEffectsEnabled(true);
+    setPlayerName("أحمد محمد");
+    toast.success("تم إعادة تعيين جميع الإعدادات");
+  };
+
+  if (!mounted) return null;
 
   return (
     <div className="space-y-8 py-4 pb-12">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white">
+        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-foreground">
           <ChevronRight size={24} />
         </Link>
         <h1 className="text-xl font-bold">الإعدادات</h1>
@@ -38,7 +105,7 @@ export default function SettingsPage() {
       <div className="space-y-4">
         <label className="text-sm font-bold text-muted-foreground flex justify-end">اسم اللاعب</label>
         <div className="relative group">
-           <div className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-secondary rounded-full border-2 border-primary/20 flex items-center justify-center overflow-hidden">
+           <div className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-secondary rounded-full border-2 border-primary/20 flex items-center justify-center overflow-hidden z-10">
              <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
                 <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center relative">
                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-primary rounded-full border-2 border-background" />
@@ -49,7 +116,8 @@ export default function SettingsPage() {
              </button>
            </div>
            <Input 
-            defaultValue="أحمد محمد" 
+            value={playerName}
+            onChange={(e) => setPlayerName(e.target.value)}
             className="h-14 bg-secondary border-none rounded-2xl text-left pl-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50"
            />
         </div>
@@ -62,26 +130,29 @@ export default function SettingsPage() {
           <Palette size={18} className="text-primary" />
         </div>
         
-        <div className="grid grid-cols-3 gap-3">
-          {themes.map((theme) => (
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+          {themes.map((t) => (
             <button
-              key={theme.id}
-              onClick={() => setSelectedTheme(theme.id)}
+              key={t.id}
+              onClick={() => setTheme(t.id)}
               className={cn(
                 "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all",
-                selectedTheme === theme.id ? "border-primary bg-primary/5" : "border-transparent"
+                theme === t.id ? "border-primary bg-primary/5" : "border-transparent"
               )}
             >
-              <div className={cn("w-full aspect-[3/4] rounded-xl overflow-hidden relative", theme.color)}>
-                {selectedTheme === theme.id && (
+              <div className={cn("w-full aspect-[3/4] rounded-xl overflow-hidden relative border border-white/10", t.color)}>
+                <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                    {t.icon}
+                </div>
+                {theme === t.id && (
                   <div className="absolute top-2 right-2 bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">
                     نشط
                   </div>
                 )}
               </div>
               <div className="text-center pb-2">
-                <p className="text-[10px] font-bold">{theme.name}</p>
-                <p className="text-[8px] text-muted-foreground">{theme.desc}</p>
+                <p className="text-[10px] font-bold">{t.name}</p>
+                <p className="text-[8px] text-muted-foreground">{t.desc}</p>
               </div>
             </button>
           ))}
@@ -95,9 +166,22 @@ export default function SettingsPage() {
           <Gamepad2 size={18} className="text-primary" />
         </div>
 
-        <div className="space-y-3 bg-card/50 p-4 rounded-3xl border border-white/5">
+        <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between">
-            <div className="bg-secondary px-3 py-1.5 rounded-xl text-xs font-bold">متوسط</div>
+            <div className="flex gap-2">
+               {["easy", "medium", "hard"].map((d) => (
+                 <button
+                   key={d}
+                   onClick={() => setDifficulty(d)}
+                   className={cn(
+                     "px-3 py-1 rounded-lg text-[10px] font-bold border transition-all",
+                     difficulty === d ? "bg-primary text-white border-primary" : "bg-secondary text-muted-foreground border-transparent"
+                   )}
+                 >
+                   {d === "easy" ? "سهل" : d === "medium" ? "متوسط" : "صعب"}
+                 </button>
+               ))}
+            </div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold">مستوى الصعوبة</span>
               <Info size={14} className="text-muted-foreground" />
@@ -128,7 +212,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center justify-between py-2">
-            <Switch defaultChecked />
+            <Switch 
+                checked={autoAdvance} 
+                onCheckedChange={setAutoAdvance} 
+            />
             <div className="flex items-center gap-2">
               <div className="text-right">
                 <p className="text-sm font-bold">الانتقال التلقائي</p>
@@ -139,7 +226,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center justify-between py-2">
-            <Switch defaultChecked />
+            <Switch 
+                checked={hintsEnabled} 
+                onCheckedChange={setHintsEnabled} 
+            />
             <div className="flex items-center gap-2">
               <p className="text-sm font-bold">تفعيل التلميحات</p>
               <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
@@ -157,9 +247,12 @@ export default function SettingsPage() {
           <Volume2 size={18} className="text-primary" />
         </div>
 
-        <div className="space-y-3 bg-card/50 p-4 rounded-3xl border border-white/5">
+        <div className="space-y-3 bg-card p-4 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between">
-            <Switch />
+            <Switch 
+                checked={musicEnabled} 
+                onCheckedChange={setMusicEnabled} 
+            />
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold">الموسيقى الخلفية</span>
               <Music size={18} className="text-muted-foreground" />
@@ -167,7 +260,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center justify-between">
-            <Switch defaultChecked />
+            <Switch 
+                checked={effectsEnabled} 
+                onCheckedChange={setEffectsEnabled} 
+            />
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold">المؤثرات الصوتية</span>
               <BellRing size={18} className="text-muted-foreground" />
@@ -214,7 +310,11 @@ export default function SettingsPage() {
       </div>
 
       {/* Reset */}
-      <Button variant="ghost" className="w-full text-primary hover:text-primary hover:bg-primary/10 gap-2 font-bold py-6">
+      <Button 
+        variant="ghost" 
+        onClick={handleReset}
+        className="w-full text-primary hover:text-primary hover:bg-primary/10 gap-2 font-bold py-6"
+      >
         <RotateCcw size={18} />
         إعادة تعيين جميع الإعدادات
       </Button>
