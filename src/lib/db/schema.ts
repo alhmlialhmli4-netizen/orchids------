@@ -7,8 +7,9 @@ export const questions = sqliteTable("questions", {
   levelId: integer("level_id").references(() => academicLevels.id),
   termId: integer("term_id").references(() => terms.id),
   type: text("type", { enum: ["mcq", "tf"] }).notNull(),
-  topic: text("topic").notNull(),
-  options: text("options"), // Store as JSON string for MCQ
+    topic: text("topic").notNull(),
+    unit: text("unit").default("الوحدة الأولى"),
+    options: text("options"), // Store as JSON string for MCQ
   correctAnswer: text("correct_answer").notNull(), // index for MCQ (as string) or "true"/"false" for TF
   status: text("status").default("success"),
   isSystem: integer("is_system", { mode: "boolean" }).default(false),
