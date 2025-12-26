@@ -80,8 +80,8 @@ async function init() {
   const settingsCount = await client.execute("SELECT COUNT(*) as count FROM app_settings");
   if (Number(settingsCount.rows[0].count) === 0) {
     await client.execute(`
-      INSERT INTO app_settings (theme, notifications_enabled, sound_enabled) 
-      VALUES ('default', 1, 1)
+      INSERT INTO app_settings (theme, difficulty, question_time, volume, auto_advance, hints_enabled, music_enabled, effects_enabled, notifications_enabled) 
+      VALUES ('default', 'medium', 30, 80, 1, 1, 0, 1, 1)
     `);
   }
 
