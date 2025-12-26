@@ -8,54 +8,56 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 
-export default function Home() {
-  const [loading, setLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [userData, setUserData] = useState<any>(null);
-  const [reportsData, setReportsData] = useState<any>(null);
+  import { useUserData } from "@/components/user-provider";
 
-  useEffect(() => {
-    const hasLoaded = sessionStorage.getItem("app_has_loaded");
-    
-    if (hasLoaded) {
-      setLoading(false);
-      setProgress(100);
-    }
-
-    const timer = !hasLoaded ? setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setTimeout(() => {
-            setLoading(false);
-            sessionStorage.setItem("app_has_loaded", "true");
-          }, 500);
-          return 100;
-        }
-        return prev + 2;
-      });
-    }, 30) : null;
-
-    const fetchData = async () => {
-      try {
-        const [userRes, reportsRes] = await Promise.all([
-          fetch("/api/user"),
-          fetch("/api/reports")
-        ]);
-        const user = await userRes.json();
-        const reports = await reportsRes.json();
-        setUserData(user);
-        setReportsData(reports);
-      } catch (err) {
-        console.error("Failed to fetch home data:", err);
+  export default function Home() {
+    const { hasAppLoaded, setHasAppLoaded } = useUserData();
+    const [loading, setLoading] = useState(!hasAppLoaded);
+    const [progress, setProgress] = useState(hasAppLoaded ? 100 : 0);
+    const [userData, setUserData] = useState<any>(null);
+    const [reportsData, setReportsData] = useState<any>(null);
+  
+    useEffect(() => {
+      if (hasAppLoaded) {
+        setLoading(false);
+        return;
       }
-    };
 
-    fetchData();
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, []);
+      const timer = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 100) {
+            clearInterval(timer);
+            setTimeout(() => {
+              setLoading(false);
+              setHasAppLoaded(true);
+              sessionStorage.setItem("app_has_loaded", "true");
+            }, 500);
+            return 100;
+          }
+          return prev + 2;
+        });
+      }, 30);
+  
+      const fetchData = async () => {
+        try {
+          const [userRes, reportsRes] = await Promise.all([
+            fetch("/api/user"),
+            fetch("/api/reports")
+          ]);
+          const user = await userRes.json();
+          const reports = await reportsRes.json();
+          setUserData(user);
+          setReportsData(reports);
+        } catch (err) {
+          console.error("Failed to fetch home data:", err);
+        }
+      };
+  
+      fetchData();
+      return () => {
+        clearInterval(timer);
+      };
+    }, [hasAppLoaded, setHasAppLoaded]);
 
   const masteryAvg = reportsData?.mastery?.length 
     ? Math.round(reportsData.mastery.reduce((acc: number, curr: any) => acc + Number(curr.avgScore), 0) / reportsData.mastery.length)
