@@ -5,6 +5,11 @@ const client = createClient({
 });
 
 async function init() {
+  // Drop tables to re-initialize with new schema
+  await client.execute(`DROP TABLE IF EXISTS user_profile;`);
+  await client.execute(`DROP TABLE IF EXISTS app_settings;`);
+  await client.execute(`DROP TABLE IF EXISTS quiz_attempts;`);
+
   await client.execute(`
     CREATE TABLE IF NOT EXISTS questions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
