@@ -192,6 +192,7 @@ export default function TeacherMode() {
     setEditingId(null);
     setTopic("");
     setUnit("");
+    setImageUrl("");
   };
 
   const handleDeleteQuestion = async (id: number) => {
