@@ -67,12 +67,22 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
-    const init = async () => {
-      await Promise.all([refreshUser(), refreshSettings()]);
-      setLoading(false);
-    };
-    init();
+    useEffect(() => {
+      const init = async () => {
+        // Set a safety timeout to ensure loading is set to false even if requests hang
+        const timeoutId = setTimeout(() => {
+          setLoading(false);
+        }, 3000); // 3 seconds timeout
+
+        try {
+          await Promise.all([refreshUser(), refreshSettings()]);
+        } finally {
+          clearTimeout(timeoutId);
+          setLoading(false);
+        }
+      };
+      init();
+
 
     // Polling every 30 seconds instead of 5 to reduce load
     const interval = setInterval(refreshUser, 30000);
