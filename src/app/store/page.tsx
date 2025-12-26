@@ -23,13 +23,28 @@ export default function StorePage() {
     }
 
     try {
-      const newBalance = currentBalance - price;
-      const updates = type === 'coins' ? { coins: newBalance } : { gems: newBalance };
+      const res = await fetch("/api/purchases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itemId: itemName, // using name as ID for simplicity
+          itemName,
+          type: "boost",
+          price,
+          priceType: type
+        })
+      });
 
-      await updateUser(updates);
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Purchase failed");
+      }
+
+      const data = await res.json();
+      await refreshUser(); // Refresh user data to show new balance
       toast.success(`تم شراء ${itemName} بنجاح!`);
     } catch (err) {
-      toast.error("حدث خطأ أثناء عملية الشراء");
+      toast.error(err instanceof Error ? err.message : "حدث خطأ أثناء عملية الشراء");
     }
   };
 
