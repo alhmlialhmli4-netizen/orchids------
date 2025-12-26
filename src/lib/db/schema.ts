@@ -11,6 +11,7 @@ export const questions = sqliteTable("questions", {
     unit: text("unit").default("الوحدة الأولى"),
     options: text("options"), // Store as JSON string for MCQ
   correctAnswer: text("correct_answer").notNull(), // index for MCQ (as string) or "true"/"false" for TF
+  imageUrl: text("image_url"),
   status: text("status").default("success"),
   isSystem: integer("is_system", { mode: "boolean" }).default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
