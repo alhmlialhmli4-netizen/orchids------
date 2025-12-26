@@ -175,7 +175,7 @@ export default function SettingsPage() {
     setTheme("dark-red");
     await Promise.all([
       updateSettings(defaultSettings),
-      updateUser({ username: "سارة", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" })
+      updateUser({ username: "المتسابق", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Ahmed" })
     ]);
 
     toast.success("تم إعادة تعيين جميع الإعدادات");
