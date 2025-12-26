@@ -196,6 +196,20 @@ export default function Home() {
                   </div>
                 </Link>
               </div>
+
+              {/* Store Access Card */}
+              <Link href="/store">
+                <div className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-[2rem] p-6 border border-white/5 flex items-center justify-between group cursor-pointer hover:from-purple-600/30 hover:to-pink-600/30 transition-all">
+                  <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                    <ShoppingBag size={24} />
+                  </div>
+                  <div className="text-right flex-1 px-4">
+                    <h4 className="font-bold text-lg">المتجر الأكاديمي</h4>
+                    <p className="text-xs text-muted-foreground">استبدل نقاطك بتعزيزات ومظاهر رائعة</p>
+                  </div>
+                  <ChevronLeft className="text-muted-foreground group-hover:text-white transition-colors" />
+                </div>
+              </Link>
             </div>
           </section>
         </motion.div>
