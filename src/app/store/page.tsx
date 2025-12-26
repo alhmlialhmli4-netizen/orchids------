@@ -11,7 +11,7 @@ import { useUserData } from "@/components/user-provider";
 
 export default function StorePage() {
   const [activeTab, setActiveTab] = useState("featured");
-  const { user, loading, updateUser } = useUserData();
+  const { user, loading, updateUser, refreshUser } = useUserData();
 
   const handleBuy = async (price: number, type: 'coins' | 'gems', itemName: string) => {
     if (!user) return;
