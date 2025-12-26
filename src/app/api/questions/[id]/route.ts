@@ -9,16 +9,17 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const qId = parseInt(id);
+    const questionId = parseInt(id);
 
-    if (isNaN(qId)) {
+    if (isNaN(questionId)) {
       return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
     }
 
     const body = await request.json();
     const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
 
-    const existing = await db.select().from(questions).where(eq(questions.id, qId)).limit(1);
+    // Check if it's a system question
+    const existing = await db.select().from(questions).where(eq(questions.id, questionId)).limit(1);
     if (existing.length > 0 && existing[0].isSystem) {
       return NextResponse.json({ error: "Cannot modify system questions" }, { status: 403 });
     }
@@ -36,7 +37,7 @@ export async function PATCH(
         ...(correctAnswer && { correctAnswer }),
         ...(status && { status }),
       })
-      .where(eq(questions.id, qId))
+      .where(eq(questions.id, questionId))
       .returning();
 
     if (result.length === 0) {
@@ -56,20 +57,21 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const qId = parseInt(id);
+    const questionId = parseInt(id);
 
-    if (isNaN(qId)) {
+    if (isNaN(questionId)) {
       return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
     }
 
-    const existing = await db.select().from(questions).where(eq(questions.id, qId)).limit(1);
+    // Check if it's a system question
+    const existing = await db.select().from(questions).where(eq(questions.id, questionId)).limit(1);
     if (existing.length > 0 && existing[0].isSystem) {
       return NextResponse.json({ error: "Cannot delete system questions" }, { status: 403 });
     }
 
     const result = await db
       .delete(questions)
-      .where(eq(questions.id, qId))
+      .where(eq(questions.id, questionId))
       .returning();
 
     if (result.length === 0) {
