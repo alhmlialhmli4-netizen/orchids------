@@ -435,7 +435,10 @@ export default function TeacherMode() {
                     >
                       <Trash2 size={18} />
                     </button>
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
+                    <button 
+                      onClick={() => handleEdit(q)}
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                    >
                       <Edit2 size={18} />
                     </button>
                   </div>
