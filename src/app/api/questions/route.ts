@@ -25,8 +25,9 @@ export async function GET(request: Request) {
         termId: questions.termId,
         subjectName: subjects.name,
         levelName: academicLevels.name,
-        termName: terms.name,
-      })
+          termName: terms.name,
+          isSystem: questions.isSystem,
+        })
       .from(questions)
       .leftJoin(subjects, eq(questions.subjectId, subjects.id))
       .leftJoin(academicLevels, eq(questions.levelId, academicLevels.id))
