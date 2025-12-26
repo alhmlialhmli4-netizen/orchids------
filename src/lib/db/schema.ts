@@ -47,6 +47,18 @@ export const terms = sqliteTable("terms", {
   isSystem: integer("is_system", { mode: "boolean" }).default(false),
 });
 
+export const units = sqliteTable("units", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  subjectId: integer("subject_id").references(() => subjects.id),
+});
+
+export const topics = sqliteTable("topics", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  unitId: integer("unit_id").references(() => units.id),
+});
+
 export const notifications = sqliteTable("notifications", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
