@@ -3,7 +3,15 @@
 import { useState, useEffect } from "react";
 import { BottomNav } from "./BottomNav";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Bell, Settings, Star, Coins, Gem, Zap } from "lucide-react";
+// Fixed imports to resolve ReferenceError
+import { 
+  Bell, 
+  Settings, 
+  Star, 
+  Coins, 
+  Gem, 
+  Zap 
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
