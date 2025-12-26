@@ -32,17 +32,50 @@ type Mode = "duel" | "speed" | "coop" | "king" | "deathmatch";
 
 function MultiplayerContent() {
   const searchParams = useSearchParams();
-  // ... (lines 35-107)
-  const handleCopyCode = async () => {
-    const success = await copyToClipboard(peerId);
-    if (success) {
-      toast.success("تم نسخ الرمز!");
-    } else {
-      toast.info(`الرمز هو: ${peerId}`);
+  const [peerId, setPeerId] = useState("");
+  const [peer, setPeer] = useState<Peer | null>(null);
+  const [targetId, setTargetId] = useState("");
+  const [connection, setConnection] = useState<any>(null);
+  const [gameState, setGameState] = useState<"lobby" | "hosting" | "joining" | "playing" | "finished">("lobby");
+  const [selectedMode, setSelectedMode] = useState<Mode>("duel");
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState<any>(null);
+  const [score, setScore] = useState({ me: 0, opponent: 0 });
+  const [opponentName, setOpponentName] = useState("المنافس");
+
+  const fetchQuestions = async () => {
+    try {
+      const res = await fetch("/api/questions");
+      const data = await res.json();
+      setQuestions(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Error fetching questions:", error);
     }
   };
 
+  const setupConnection = (conn: any) => {
+    conn.on("data", (data: any) => {
+      if (data.type === "init_game") {
+        setQuestions(data.questions);
+        setCurrentQuestion(data.questions[0]);
+        setSelectedMode(data.mode);
+        setGameState("playing");
+      } else if (data.type === "score_update") {
+        setScore((prev: any) => ({ ...prev, opponent: data.score }));
+      } else if (data.type === "next_question") {
+        setCurrentQuestionIndex(data.index);
+        setCurrentQuestion(questions[data.index]);
+      }
+    });
 
+    conn.on("close", () => {
+      toast.error("انقطع الاتصال بالمنافس");
+      setGameState("lobby");
+    });
+  };
+
+  useEffect(() => {
     fetchQuestions();
 
     const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -85,55 +118,12 @@ function MultiplayerContent() {
   }, []);
 
   const handleCopyCode = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(peerId);
-        toast.success("تم نسخ الرمز!");
-      } else {
-        throw new Error("Clipboard API unavailable");
-      }
-    } catch (err) {
-      try {
-        const textArea = document.createElement("textarea");
-        textArea.value = peerId;
-        textArea.style.position = "fixed";
-        textArea.style.left = "-9999px";
-        textArea.style.top = "0";
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        const successful = document.execCommand('copy');
-        document.body.removeChild(textArea);
-        if (successful) {
-          toast.success("تم نسخ الرمز!");
-        } else {
-          toast.info(`الرمز هو: ${peerId}`);
-        }
-      } catch (fallbackErr) {
-        toast.info(`الرمز هو: ${peerId}`);
-      }
+    const success = await copyToClipboard(peerId);
+    if (success) {
+      toast.success("تم نسخ الرمز!");
+    } else {
+      toast.info(`الرمز هو: ${peerId}`);
     }
-  };
-
-  const setupConnection = (conn: any) => {
-    conn.on("data", (data: any) => {
-      if (data.type === "init_game") {
-        setQuestions(data.questions);
-        setCurrentQuestion(data.questions[0]);
-        setSelectedMode(data.mode);
-        setGameState("playing");
-      } else if (data.type === "score_update") {
-        setScore((prev: any) => ({ ...prev, opponent: data.score }));
-      } else if (data.type === "next_question") {
-        setCurrentQuestionIndex(data.index);
-        setCurrentQuestion(questions[data.index]);
-      }
-    });
-
-    conn.on("close", () => {
-      toast.error("انقطع الاتصال بالمنافس");
-      setGameState("lobby");
-    });
   };
 
   const connectToPeer = () => {
@@ -332,7 +322,7 @@ function MultiplayerContent() {
   }
 
   if (gameState === "playing") {
-    const options = currentQuestion?.options ? JSON.parse(currentQuestion.options) : [];
+    const options = currentQuestion?.options ? (typeof currentQuestion.options === 'string' ? JSON.parse(currentQuestion.options) : currentQuestion.options) : [];
 
     return (
       <div className="space-y-8 py-4" dir="rtl">
