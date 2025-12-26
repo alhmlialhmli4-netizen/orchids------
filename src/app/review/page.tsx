@@ -12,9 +12,9 @@ export default function ReviewPage() {
 
   const tabs = [
     { id: "all", name: "الكل" },
-    { id: "science", name: "العلوم" },
-    { id: "math", name: "الرياضيات" },
-    { id: "history", name: "التاريخ" },
+    { id: "العلوم", name: "العلوم" },
+    { id: "الرياضيات", name: "الرياضيات" },
+    { id: "الجغرافيا", name: "الجغرافيا" },
   ];
 
   const errors = [
@@ -50,6 +50,8 @@ export default function ReviewPage() {
     }
   ];
 
+  const filteredErrors = errors.filter(error => activeTab === "all" || error.subject === activeTab);
+
   return (
     <div className="space-y-8 py-4 pb-32">
       {/* Header */}
@@ -67,7 +69,7 @@ export default function ReviewPage() {
 
       {/* Hero */}
       <div className="text-center space-y-2">
-        <h2 className="text-5xl font-black text-white">٥ أخطاء</h2>
+        <h2 className="text-5xl font-black text-white">{filteredErrors.length} أخطاء</h2>
         <p className="text-muted-foreground font-bold">واصل التعلم، أنت قادر على ذلك!</p>
       </div>
 
@@ -89,7 +91,7 @@ export default function ReviewPage() {
 
       {/* Error Cards */}
       <div className="space-y-6">
-        {errors.map((error) => (
+        {filteredErrors.map((error) => (
           <div key={error.id} className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-6">
             <div className="flex items-center justify-between">
               <Bookmark size={20} className="text-muted-foreground" />
