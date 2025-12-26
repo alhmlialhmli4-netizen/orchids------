@@ -3,15 +3,31 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 export const questions = sqliteTable("questions", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   text: text("text").notNull(),
-  subject: text("subject").notNull(),
+  subjectId: integer("subject_id").references(() => subjects.id),
+  levelId: integer("level_id").references(() => academicLevels.id),
+  termId: integer("term_id").references(() => terms.id),
   type: text("type", { enum: ["mcq", "tf"] }).notNull(),
-  level: text("level").notNull(),
-  term: text("term").notNull(),
   topic: text("topic").notNull(),
   options: text("options"), // Store as JSON string for MCQ
   correctAnswer: text("correct_answer").notNull(), // index for MCQ (as string) or "true"/"false" for TF
   status: text("status").default("success"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+});
+
+export const subjects = sqliteTable("subjects", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  icon: text("icon"),
+});
+
+export const academicLevels = sqliteTable("academic_levels", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+});
+
+export const terms = sqliteTable("terms", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
 });
 
 export const userProfile = sqliteTable("user_profile", {
