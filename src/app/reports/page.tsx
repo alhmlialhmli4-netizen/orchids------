@@ -15,12 +15,14 @@ export default function ReportsPage() {
     fetch("/api/reports")
       .then((res) => res.json())
       .then((json) => {
+        if (json.error) throw new Error(json.error);
         setData(json);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Failed to fetch reports:", err);
         setLoading(false);
+        setData({ user: { username: "سارة", points: 0, streak: 0, avatar: "" }, recentActivity: [], mastery: [] });
       });
   }, []);
 
