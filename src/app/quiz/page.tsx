@@ -237,52 +237,79 @@ export default function QuizPage() {
         </div>
       </div>
 
-      {/* Question Content */}
-      <div className="flex-1 flex flex-col mt-8 space-y-6">
-        <h3 className="text-2xl font-black text-center leading-tight min-h-[80px]">
-          {currentQuestion.text}
-        </h3>
+        {/* Question Content */}
+        <div className="flex-1 flex flex-col mt-8 space-y-6">
+          {currentQuestion.imageUrl && (
+            <div className="w-full aspect-video rounded-3xl overflow-hidden border-2 border-white/5 bg-secondary/30 mb-4 shadow-inner">
+              <img src={currentQuestion.imageUrl} alt="Question" className="w-full h-full object-contain" />
+            </div>
+          )}
+          <h3 className="text-2xl font-black text-center leading-tight min-h-[80px]">
+            {currentQuestion.text}
+          </h3>
 
-        <div className="grid gap-3 pt-4">
-          {options.map((opt: any) => (
-            <button
-              key={opt.id}
-              onClick={() => setSelectedOption(opt.id)}
-              className={cn(
-                "group relative flex items-center justify-between p-4 rounded-[2rem] border-2 transition-all h-20",
-                selectedOption === opt.id 
-                  ? "border-primary bg-primary/5 shadow-2xl shadow-primary/10" 
-                  : "border-transparent bg-secondary/50 hover:bg-secondary"
-              )}
-            >
-              <div className="flex items-center gap-4">
-                <div className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all",
-                  selectedOption === opt.id ? "bg-primary text-white" : "bg-secondary text-muted-foreground"
-                )}>
-                  {opt.letter}
+          <div className="grid gap-3 pt-4">
+            {options.map((opt: any) => (
+              <button
+                key={opt.id}
+                onClick={() => setSelectedOption(opt.id)}
+                className={cn(
+                  "group relative flex items-center justify-between p-4 rounded-[2rem] border-2 transition-all h-20",
+                  selectedOption === opt.id 
+                    ? "border-primary bg-primary/5 shadow-2xl shadow-primary/10" 
+                    : "border-transparent bg-secondary/50 hover:bg-secondary"
+                )}
+              >
+                <div className="flex items-center gap-4">
+                  <div className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all",
+                    selectedOption === opt.id ? "bg-primary text-white" : "bg-secondary text-muted-foreground"
+                  )}>
+                    {opt.letter}
+                  </div>
+                  <span className={cn(
+                    "text-lg font-bold transition-all text-right",
+                    selectedOption === opt.id ? "text-primary" : "text-foreground"
+                  )}>
+                    {opt.text}
+                  </span>
                 </div>
-                <span className={cn(
-                  "text-lg font-bold transition-all text-right",
-                  selectedOption === opt.id ? "text-primary" : "text-foreground"
+                
+                <div className={cn(
+                  "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
+                  selectedOption === opt.id ? "border-primary bg-primary" : "border-muted-foreground/20"
                 )}>
-                  {opt.text}
-                </span>
-              </div>
-              
-              <div className={cn(
-                "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
-                selectedOption === opt.id ? "border-primary bg-primary" : "border-muted-foreground/20"
-              )}>
-                {selectedOption === opt.id && <CheckCircle2 size={14} className="text-white" />}
-              </div>
-            </button>
-          ))}
+                  {selectedOption === opt.id && <CheckCircle2 size={14} className="text-white" />}
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* Action */}
-      <div className="pt-8">
+        {/* Boosts UI */}
+        {userPurchases.length > 0 && (
+          <div className="flex items-center gap-3 py-4 overflow-x-auto no-scrollbar">
+            <span className="text-xs font-black text-muted-foreground shrink-0">تعزيزاتك:</span>
+            {userPurchases.filter(p => p.itemName === "تجميد الوقت").map((p) => (
+              <Button
+                key={p.id}
+                onClick={useFreezeTime}
+                variant="outline"
+                className={cn(
+                  "h-10 rounded-full border-blue-500/30 bg-blue-500/5 text-blue-500 gap-2 shrink-0",
+                  isTimeFrozen && "animate-pulse border-blue-500"
+                )}
+              >
+                <Timer size={16} />
+                تجميد الوقت
+              </Button>
+            ))}
+            {/* Add more boosts here as needed */}
+          </div>
+        )}
+
+        {/* Action */}
+        <div className="pt-4 pb-8">
         <Button 
           onClick={handleNext}
           disabled={!selectedOption || submitting}
