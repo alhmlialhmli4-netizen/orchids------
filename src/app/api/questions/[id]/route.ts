@@ -10,16 +10,16 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await request.json();
-    const { text, subject, type, level, term, topic, options, correctAnswer, status } = body;
+    const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
 
     const result = await db
       .update(questions)
       .set({
         ...(text && { text }),
-        ...(subject && { subject }),
+        ...(subjectId && { subjectId: parseInt(subjectId) }),
         ...(type && { type }),
-        ...(level && { level }),
-        ...(term && { term }),
+        ...(levelId && { levelId: parseInt(levelId) }),
+        ...(termId && { termId: parseInt(termId) }),
         ...(topic && { topic }),
         ...(options && { options: JSON.stringify(options) }),
         ...(correctAnswer && { correctAnswer }),
