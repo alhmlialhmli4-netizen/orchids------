@@ -74,17 +74,17 @@ export default function SelectQuestions() {
           fetch("/api/questions")
         ]);
 
-        const [lData, sData, tData, qData] = await Promise.all([
-          lRes.json(),
-          sRes.json(),
-          tRes.json(),
-          qRes.json()
-        ]);
-
-        setLevels(lData);
-        setSubjects(sData);
-        setTerms(tData);
-        setAllQuestions(qData);
+          const [lData, sData, tData, qData] = await Promise.all([
+            lRes.json(),
+            sRes.json(),
+            tRes.json(),
+            qRes.json()
+          ]);
+  
+          setLevels(Array.isArray(lData) ? lData : []);
+          setSubjects(Array.isArray(sData) ? sData : []);
+          setTerms(Array.isArray(tData) ? tData : []);
+          setAllQuestions(Array.isArray(qData) ? qData : []);
 
         if (lData.length > 0) setSelectedLevel(lData[0].id.toString());
         if (tData.length > 0) setSelectedTerm(tData[0].id.toString());
