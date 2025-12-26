@@ -262,35 +262,38 @@ export default function SettingsPage() {
                 <Edit2 size={16} className="text-white" />
              </button>
            </div>
-           <Input 
-            value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
-            className="h-14 bg-secondary border-none rounded-2xl text-right pr-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all"
-            placeholder="أدخل اسمك هنا"
-           />
+             <Input 
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              onBlur={(e) => handlePlayerNameChange(e.target.value)}
+              className="h-14 bg-secondary border-none rounded-2xl text-right pr-20 font-bold text-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all"
+              placeholder="أدخل اسمك هنا"
+             />
+          </div>
         </div>
-      </div>
 
-      {/* Themes Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-start gap-2 text-muted-foreground">
-          <Palette size={18} className="text-primary" />
-          <span className="font-bold text-foreground">المظهر والثيمات الاحترافية</span>
-        </div>
-        
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {themes.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => {
-                setTheme(t.id);
-                toast.info(`تم تفعيل ثيم ${t.name}`);
-              }}
-              className={cn(
-                "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95 group",
-                (theme === t.id) ? "border-primary bg-primary/5 shadow-lg" : "border-transparent bg-secondary/20 hover:bg-secondary/40"
-              )}
-            >
+        {/* Themes Section */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-start gap-2 text-muted-foreground">
+            <Palette size={18} className="text-primary" />
+            <span className="font-bold text-foreground">المظهر والثيمات الاحترافية</span>
+          </div>
+          
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {themes.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => {
+                  setTheme(t.id);
+                  saveSettings({ theme: t.id });
+                  toast.info(`تم تفعيل ثيم ${t.name}`);
+                }}
+                className={cn(
+                  "relative flex flex-col items-center gap-2 p-1 rounded-2xl border-2 transition-all hover:scale-105 active:scale-95 group",
+                  (theme === t.id) ? "border-primary bg-primary/5 shadow-lg" : "border-transparent bg-secondary/20 hover:bg-secondary/40"
+                )}
+              >
+
               <div className={cn("w-full aspect-[4/3] rounded-xl overflow-hidden relative border border-white/10 shadow-inner", t.color)}>
                 <div className="absolute inset-0 flex items-center justify-center opacity-20 group-hover:opacity-40 transition-opacity">
                     {t.icon}
