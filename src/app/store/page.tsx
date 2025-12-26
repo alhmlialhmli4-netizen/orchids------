@@ -77,9 +77,18 @@ export default function StorePage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-        <p className="text-muted-foreground font-bold">جاري تحميل المتجر...</p>
+      <div className="space-y-8 py-4 animate-pulse" dir="rtl">
+        <div className="flex items-center justify-between">
+          <div className="w-10 h-10 rounded-full bg-secondary" />
+          <div className="h-6 w-20 bg-secondary rounded" />
+          <div className="w-10 h-10 rounded-full bg-secondary" />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="h-24 bg-secondary/50 rounded-2xl" />
+          <div className="h-24 bg-secondary/50 rounded-2xl" />
+        </div>
+        <div className="h-12 bg-secondary/30 rounded-2xl" />
+        <div className="h-64 bg-secondary/50 rounded-[2.5rem]" />
       </div>
     );
   }
