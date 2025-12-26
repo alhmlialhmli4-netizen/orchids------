@@ -21,13 +21,13 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const updatedUser = await db
+    await db
       .update(userProfile)
       .set(body)
-      .where(eq(userProfile.id, user[0].id))
-      .returning();
+      .where(eq(userProfile.id, user[0].id));
 
-    return NextResponse.json(updatedUser[0]);
+    const updated = await db.select().from(userProfile).where(eq(userProfile.id, user[0].id)).limit(1);
+    return NextResponse.json(updated[0]);
   } catch (error) {
     return NextResponse.json({ error: "Failed to update user profile" }, { status: 500 });
   }
