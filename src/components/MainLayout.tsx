@@ -7,29 +7,11 @@ import { Bell, Settings, Star, Coins, Gem, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useUserData } from "@/components/user-provider";
+
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [user, setUser] = useState<any>(null);
-  
-  const fetchUser = async () => {
-    try {
-      const res = await fetch("/api/user");
-      const data = await res.json();
-      if (data && !data.error) {
-        setUser(data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch user:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUser();
-    
-    // Check periodically for updates
-    const interval = setInterval(fetchUser, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  const { user } = useUserData();
 
   const playerName = user?.username || "سارة";
   const points = user?.points || 0;
