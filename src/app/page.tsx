@@ -198,7 +198,7 @@ export default function Home() {
               </div>
 
               {/* Multiplayer Card */}
-              <Link href="/multiplayer">
+              <Link href="/select-questions">
                 <div className="bg-gradient-to-br from-blue-600/20 to-emerald-600/20 rounded-[2.5rem] p-8 border border-white/5 flex items-center justify-between group cursor-pointer hover:scale-[1.02] transition-all relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                     <Users size={80} />
