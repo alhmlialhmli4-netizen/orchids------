@@ -7,12 +7,18 @@ export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  try {
-    const { id } = await params;
-    const body = await request.json();
-    const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
+    try {
+      const { id } = await params;
+      const body = await request.json();
+      const { text, subjectId, type, levelId, termId, topic, options, correctAnswer, status } = body;
 
-    const result = await db
+      // Check if it's a system question
+      const existing = await db.select().from(questions).where(eq(questions.id, parseInt(id))).limit(1);
+      if (existing.length > 0 && existing[0].isSystem) {
+        return NextResponse.json({ error: "Cannot modify system questions" }, { status: 403 });
+      }
+
+      const result = await db
       .update(questions)
       .set({
         ...(text && { text }),
