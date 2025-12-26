@@ -183,12 +183,9 @@ export default function MultiplayerPage() {
           <div className="space-y-4">
             <div className="bg-secondary p-4 rounded-2xl relative">
               <p className="text-[10px] font-bold text-muted-foreground mb-2">رمز الغرفة</p>
-              <p className="text-2xl font-black tracking-widest text-primary tabular-nums">{peerId.slice(0, 6).toUpperCase()}</p>
+              <p className="text-2xl font-black tracking-widest text-primary tabular-nums">{peerId}</p>
               <button 
-                onClick={() => {
-                  navigator.clipboard.writeText(peerId);
-                  toast.success("تم نسخ الرمز!");
-                }}
+                onClick={handleCopyCode}
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
               >
                 <Copy size={18} />
