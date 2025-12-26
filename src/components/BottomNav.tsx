@@ -48,9 +48,7 @@ export const BottomNav = memo(function BottomNav() {
               <Icon size={24} />
               <span className="text-[10px]">{item.label}</span>
             </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+    );
+  });
+});
+
