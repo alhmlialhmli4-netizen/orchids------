@@ -29,7 +29,7 @@ export const userProfile = sqliteTable("user_profile", {
 
 export const appSettings = sqliteTable("app_settings", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  theme: text("theme").notNull().default("default"),
+  theme: text("theme").notNull().default("dark-red"),
   difficulty: text("difficulty").notNull().default("medium"),
   questionTime: integer("question_time").notNull().default(30),
   volume: integer("volume").notNull().default(80),
