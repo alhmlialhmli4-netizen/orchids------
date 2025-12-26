@@ -15,16 +15,26 @@ export default function Home() {
   const [reportsData, setReportsData] = useState<any>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const hasLoaded = sessionStorage.getItem("app_has_loaded");
+    
+    if (hasLoaded) {
+      setLoading(false);
+      setProgress(100);
+    }
+
+    const timer = !hasLoaded ? setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(() => setLoading(false), 500);
+          setTimeout(() => {
+            setLoading(false);
+            sessionStorage.setItem("app_has_loaded", "true");
+          }, 500);
           return 100;
         }
         return prev + 2;
       });
-    }, 30);
+    }, 30) : null;
 
     const fetchData = async () => {
       try {
@@ -42,7 +52,9 @@ export default function Home() {
     };
 
     fetchData();
-    return () => clearInterval(timer);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, []);
 
   const masteryAvg = reportsData?.mastery?.length 
