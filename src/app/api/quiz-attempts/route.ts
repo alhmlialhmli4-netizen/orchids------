@@ -21,10 +21,19 @@ export async function POST(request: Request) {
     // Update user points and exp
     const user = await db.select().from(userProfile).limit(1);
     if (user.length > 0) {
+      const currentExp = user[0].exp + pointsEarned;
+      const currentLevel = user[0].level;
+      
+      // Calculate new level: level up every 500 XP
+      const newLevel = Math.floor(currentExp / 500) + 1;
+      const coinsEarned = type === 'win' ? 10 : 2;
+
       await db.update(userProfile)
         .set({
           points: sql`${userProfile.points} + ${pointsEarned}`,
-          exp: sql`${userProfile.exp} + ${pointsEarned}`,
+          exp: currentExp,
+          level: newLevel,
+          coins: sql`${userProfile.coins} + ${coinsEarned}`,
           lastActive: new Date(),
         })
         .where(eq(userProfile.id, user[0].id));
