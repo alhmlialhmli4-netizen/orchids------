@@ -31,22 +31,23 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
 
-interface Question {
-  id: number;
-  text: string;
-  subjectId: number;
-  levelId: number;
-  termId: number;
-  subjectName: string;
-  levelName: string;
-  termName: string;
-  type: "mcq" | "tf";
-  topic: string;
-  options: string | null;
-  correctAnswer: string;
-  status: string;
-  isSystem?: boolean;
-}
+  interface Question {
+    id: number;
+    text: string;
+    subjectId: number;
+    levelId: number;
+    termId: number;
+    subjectName: string;
+    levelName: string;
+    termName: string;
+    type: "mcq" | "tf";
+    topic: string;
+    unit: string;
+    options: string | null;
+    correctAnswer: string;
+    status: string;
+    isSystem?: boolean;
+  }
 
 interface MetadataItem {
   id: number;
