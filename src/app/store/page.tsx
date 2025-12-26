@@ -7,28 +7,11 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { useUserData } from "@/components/user-provider";
+
 export default function StorePage() {
   const [activeTab, setActiveTab] = useState("featured");
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  const fetchUser = async () => {
-    try {
-      const res = await fetch("/api/user");
-      const data = await res.json();
-      if (data && !data.error) {
-        setUser(data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch user:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchUser();
-  }, []);
+  const { user, loading, updateUser } = useUserData();
 
   const handleBuy = async (price: number, type: 'coins' | 'gems', itemName: string) => {
     if (!user) return;
@@ -43,21 +26,10 @@ export default function StorePage() {
       const newBalance = currentBalance - price;
       const updates = type === 'coins' ? { coins: newBalance } : { gems: newBalance };
 
-      const res = await fetch("/api/user", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      });
-
-      if (res.ok) {
-        const updatedUser = await res.json();
-        setUser(updatedUser);
-        toast.success(`تم شراء ${itemName} بنجاح!`);
-      } else {
-        toast.error("حدث خطأ أثناء عملية الشراء");
-      }
+      await updateUser(updates);
+      toast.success(`تم شراء ${itemName} بنجاح!`);
     } catch (err) {
-      toast.error("فشل الاتصال بالخادم");
+      toast.error("حدث خطأ أثناء عملية الشراء");
     }
   };
 
