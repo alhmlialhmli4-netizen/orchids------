@@ -230,6 +230,22 @@ export default function TeacherMode() {
     }
   };
 
+  const handleDeleteMetadata = async (type: "subjects" | "academic-levels" | "terms", id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذا التصنيف؟")) return;
+    try {
+      const res = await fetch(`/api/${type}/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("تم الحذف");
+        fetchAllData();
+      } else {
+        const error = await res.json();
+        toast.error(error.error || "فشل الحذف");
+      }
+    } catch (error) {
+      toast.error("خطأ في الاتصال");
+    }
+  };
+
   const downloadTemplate = () => {
     const template = [
       {
