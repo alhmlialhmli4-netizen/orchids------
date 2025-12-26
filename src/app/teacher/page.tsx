@@ -11,12 +11,20 @@ import {
   CheckCircle2, 
   Circle, 
   Search, 
-  Loader2 
+  Loader2,
+  BookOpen,
+  GraduationCap,
+  Calendar,
+  FileText,
+  Upload,
+  Settings2,
+  Info
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -24,48 +32,83 @@ import { toast } from "sonner";
 interface Question {
   id: number;
   text: string;
-  subject: string;
+  subjectId: number;
+  levelId: number;
+  termId: number;
+  subjectName: string;
+  levelName: string;
+  termName: string;
   type: "mcq" | "tf";
-  level: string;
-  term: string;
   topic: string;
   options: string | null;
   correctAnswer: string;
   status: string;
 }
 
+interface MetadataItem {
+  id: number;
+  name: string;
+  icon?: string;
+}
+
 export default function TeacherMode() {
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [subjects, setSubjects] = useState<MetadataItem[]>([]);
+  const [levels, setLevels] = useState<MetadataItem[]>([]);
+  const [terms, setTerms] = useState<MetadataItem[]>([]);
+  
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   
+  const [activeTab, setActiveTab] = useState("questions");
+  
+  // Question Form State
   const [questionType, setQuestionType] = useState<"mcq" | "tf">("mcq");
   const [text, setText] = useState("");
-  const [subject, setSubject] = useState("الرياضيات");
-  const [level, setLevel] = useState("high");
-  const [term, setTerm] = useState("term1");
-  const [topic, setTopic] = useState("algebra");
+  const [selectedSubject, setSelectedSubject] = useState<string>("");
+  const [selectedLevel, setSelectedLevel] = useState<string>("");
+  const [selectedTerm, setSelectedTerm] = useState<string>("");
+  const [topic, setTopic] = useState("");
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [selectedCorrect, setSelectedCorrect] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
 
+  // Metadata Form State
+  const [newItemName, setNewItemName] = useState("");
+
   useEffect(() => {
-    fetchQuestions();
+    fetchAllData();
   }, []);
 
-  const fetchQuestions = async (query = "") => {
+  const fetchAllData = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const res = await fetch(`/api/questions${query ? `?query=${query}` : ""}`);
-      const data = await res.json();
-      if (res.ok) {
-        setQuestions(data);
-      } else {
-        toast.error("فشل في تحميل الأسئلة");
-      }
+      const [qRes, sRes, lRes, tRes] = await Promise.all([
+        fetch("/api/questions"),
+        fetch("/api/subjects"),
+        fetch("/api/academic-levels"),
+        fetch("/api/terms")
+      ]);
+
+      const [qData, sData, lData, tData] = await Promise.all([
+        qRes.json(),
+        sRes.json(),
+        lRes.json(),
+        tRes.json()
+      ]);
+
+      setQuestions(qData);
+      setSubjects(sData);
+      setLevels(lData);
+      setTerms(tData);
+
+      if (sData.length > 0) setSelectedSubject(sData[0].id.toString());
+      if (lData.length > 0) setSelectedLevel(lData[0].id.toString());
+      if (tData.length > 0) setSelectedTerm(tData[0].id.toString());
+
     } catch (error) {
-      toast.error("حدث خطأ أثناء الاتصال بالخادم");
+      toast.error("فشل في تحميل البيانات");
     } finally {
       setLoading(false);
     }
@@ -73,20 +116,23 @@ export default function TeacherMode() {
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    // Debounce search
     const timer = setTimeout(() => {
-      fetchQuestions(e.target.value);
+      fetch(`/api/questions?query=${e.target.value}`)
+        .then(res => res.json())
+        .then(data => setQuestions(data));
     }, 500);
     return () => clearTimeout(timer);
   };
 
   const handleAddQuestion = async () => {
     if (!text) return toast.error("يرجى كتابة نص السؤال");
+    if (!selectedSubject || !selectedLevel || !selectedTerm) return toast.error("يرجى اختيار التصنيفات");
+    
     if (questionType === "mcq") {
       if (options.some(opt => !opt)) return toast.error("يرجى ملء جميع الخيارات");
       if (selectedCorrect === null) return toast.error("يرجى اختيار الإجابة الصحيحة");
     } else {
-      if (selectedCorrect === null) return toast.error("يرجى اختيار الإجابة الصحيحة (صح أو خطأ)");
+      if (selectedCorrect === null) return toast.error("يرجى اختيار الإجابة الصحيحة");
     }
 
     try {
@@ -99,25 +145,25 @@ export default function TeacherMode() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          subject,
+          subjectId: selectedSubject,
           type: questionType,
-          level,
-          term,
-          topic,
+          levelId: selectedLevel,
+          termId: selectedTerm,
+          topic: topic || "عام",
           options: questionType === "mcq" ? options : ["صح", "خطأ"],
           correctAnswer: selectedCorrect.toString(),
         }),
       });
 
       if (res.ok) {
-        toast.success(editingId ? "تم تحديث السؤال بنجاح" : "تم إضافة السؤال بنجاح");
+        toast.success(editingId ? "تم تحديث السؤال" : "تم إضافة السؤال");
         resetForm();
-        fetchQuestions();
+        fetchAllData();
       } else {
-        toast.error(editingId ? "فشل في تحديث السؤال" : "فشل في إضافة السؤال");
+        toast.error("حدث خطأ أثناء الحفظ");
       }
     } catch (error) {
-      toast.error("حدث خطأ أثناء العملية");
+      toast.error("خطأ في الاتصال");
     } finally {
       setSubmitting(false);
     }
@@ -128,95 +174,90 @@ export default function TeacherMode() {
     setOptions(["", "", "", ""]);
     setSelectedCorrect(null);
     setEditingId(null);
+    setTopic("");
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDeleteQuestion = async (id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذا السؤال؟")) return;
     try {
       const res = await fetch(`/api/questions/${id}`, { method: "DELETE" });
       if (res.ok) {
-        toast.success("تم حذف السؤال");
+        toast.success("تم الحذف");
         setQuestions(questions.filter(q => q.id !== id));
-      } else {
-        toast.error("فشل في حذف السؤال");
       }
     } catch (error) {
-      toast.error("حدث خطأ أثناء الحذف");
+      toast.error("فشل الحذف");
     }
   };
 
-  const handleEdit = (q: Question) => {
+  const handleEditQuestion = (q: Question) => {
     setEditingId(q.id);
     setText(q.text);
-    setSubject(q.subject);
+    setSelectedSubject(q.subjectId.toString());
     setQuestionType(q.type);
-    setLevel(q.level);
-    setTerm(q.term);
+    setSelectedLevel(q.levelId.toString());
+    setSelectedTerm(q.termId.toString());
     setTopic(q.topic);
     if (q.options) {
       const parsedOptions = JSON.parse(q.options);
-      if (q.type === 'mcq') {
-        setOptions(parsedOptions);
-      }
+      if (q.type === 'mcq') setOptions(parsedOptions);
     }
     setSelectedCorrect(parseInt(q.correctAnswer));
+    setActiveTab("questions");
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOptionChange = (index: number, value: string) => {
-    const newOptions = [...options];
-    newOptions[index] = value;
-    setOptions(newOptions);
+  const handleAddMetadata = async (type: "subjects" | "academic-levels" | "terms") => {
+    if (!newItemName) return toast.error("يرجى إدخال الاسم");
+    try {
+      setSubmitting(true);
+      const res = await fetch(`/api/${type}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newItemName, icon: "📚" })
+      });
+      if (res.ok) {
+        toast.success("تمت الإضافة بنجاح");
+        setNewItemName("");
+        fetchAllData();
+      }
+    } catch (error) {
+      toast.error("فشل في الإضافة");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleExport = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+  const downloadTemplate = () => {
+    const template = [
+      {
+        text: "مثال لسؤال اختيار من متعدد",
+        subjectId: subjects[0]?.id || 1,
+        levelId: levels[0]?.id || 1,
+        termId: terms[0]?.id || 1,
+        type: "mcq",
+        topic: "موضوع تجريبي",
+        options: ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],
+        correctAnswer: "0"
+      },
+      {
+        text: "مثال لسؤال صح أو خطأ",
+        subjectId: subjects[0]?.id || 1,
+        levelId: levels[0]?.id || 1,
+        termId: terms[0]?.id || 1,
+        type: "tf",
+        topic: "موضوع تجريبي",
+        options: ["صح", "خطأ"],
+        correctAnswer: "0"
+      }
+    ];
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(template, null, 2));
     const downloadAnchorNode = document.createElement('a');
     downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "questions_export.json");
+    downloadAnchorNode.setAttribute("download", "question_template.json");
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
-    toast.success("تم تصدير الأسئلة بنجاح");
-  };
-
-  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const json = JSON.parse(event.target?.result as string);
-        if (!Array.isArray(json)) throw new Error("Format invalid");
-
-        setSubmitting(true);
-        let successCount = 0;
-        for (const q of json) {
-          const res = await fetch("/api/questions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              text: q.text,
-              subject: q.subject,
-              type: q.type,
-              level: q.level,
-              term: q.term,
-              topic: q.topic,
-              options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
-              correctAnswer: q.correctAnswer,
-            }),
-          });
-          if (res.ok) successCount++;
-        }
-        toast.success(`تم استيراد ${successCount} سؤال بنجاح`);
-        fetchQuestions();
-      } catch (error) {
-        toast.error("فشل استيراد الملف. تأكد من صحة تنسيق JSON");
-      } finally {
-        setSubmitting(false);
-      }
-    };
-    reader.readAsText(file);
   };
 
   return (
@@ -226,255 +267,417 @@ export default function TeacherMode() {
         <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-full bg-secondary text-white hover:bg-secondary/80 transition-colors">
           <ChevronRight size={24} />
         </Link>
-        <h1 className="text-xl font-bold">نمط المعلم</h1>
-        <div className="flex gap-2">
-          <label className="cursor-pointer">
-            <input type="file" className="hidden" accept=".json" onChange={handleImport} />
-            <Button variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
-              <Plus size={18} />
-              استيراد
-            </Button>
-          </label>
-          <Button onClick={handleExport} variant="ghost" className="text-primary hover:text-primary hover:bg-primary/10 gap-2">
-            <Download size={18} />
-            تصدير
-          </Button>
-        </div>
+        <h1 className="text-2xl font-black">لوحة التحكم</h1>
+        <div className="w-10" />
       </div>
 
-      {/* Filters */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <label className="text-xs text-muted-foreground mr-1 flex items-center gap-1">
-            <ListFilter size={12} />
-            تصنيف السؤال
-          </label>
-          <Select value={level} onValueChange={setLevel}>
-            <SelectTrigger className="h-12 bg-secondary border-none rounded-xl">
-              <SelectValue placeholder="المرحلة" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="high">المرحلة الثانوية</SelectItem>
-              <SelectItem value="mid">المرحلة المتوسطة</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="mt-6">
-          <Select value={term} onValueChange={setTerm}>
-            <SelectTrigger className="h-12 bg-secondary border-none rounded-xl">
-              <SelectValue placeholder="الفصل الدراسي" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="term1">الفصل الأول</SelectItem>
-              <SelectItem value="term2">الفصل الثاني</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <Select value={subject} onValueChange={setSubject}>
-          <SelectTrigger className="h-12 bg-secondary border-none rounded-xl">
-            <SelectValue placeholder="المادة" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="الرياضيات">الرياضيات</SelectItem>
-            <SelectItem value="العلوم">العلوم</SelectItem>
-            <SelectItem value="اللغة العربية">اللغة العربية</SelectItem>
-            <SelectItem value="الجغرافيا">الجغرافيا</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={topic} onValueChange={setTopic}>
-          <SelectTrigger className="h-12 bg-secondary border-none rounded-xl">
-            <SelectValue placeholder="الموضوع" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="algebra">مقدمة في الجبر</SelectItem>
-            <SelectItem value="geometry">الهندسة</SelectItem>
-            <SelectItem value="general">ثقافة عامة</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="w-full grid grid-cols-3 h-14 bg-secondary/50 rounded-2xl p-1 mb-8">
+          <TabsTrigger value="questions" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+            الأسئلة
+          </TabsTrigger>
+          <TabsTrigger value="classifications" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+            التصنيفات
+          </TabsTrigger>
+          <TabsTrigger value="models" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white font-bold">
+            النماذج
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Create Section */}
-      <div className="space-y-4 bg-card/30 p-4 rounded-3xl border border-white/5">
-        <div className="flex items-center gap-2 text-primary">
-          <Plus size={18} />
-          <span className="font-bold">إنشاء سؤال جديد</span>
-        </div>
-
-        <div className="bg-secondary/50 rounded-2xl p-1 flex">
-          <button
-            onClick={() => {
-              setQuestionType("mcq");
-              setSelectedCorrect(null);
-            }}
-            className={cn(
-              "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
-              questionType === "mcq" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
-            )}
-          >
-            <div className="w-4 h-4 border-2 border-current rounded-sm" />
-            اختيار من متعدد
-          </button>
-          <button
-            onClick={() => {
-              setQuestionType("tf");
-              setSelectedCorrect(null);
-            }}
-            className={cn(
-              "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
-              questionType === "tf" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
-            )}
-          >
-            <CheckCircle2 size={18} />
-            صح أو خطأ
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-bold">نص السؤال</label>
-          <Textarea 
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="اكتب نص السؤال هنا..." 
-            className="min-h-[100px] bg-secondary border-none rounded-2xl p-4 resize-none focus-visible:ring-1 focus-visible:ring-primary/50"
-          />
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-bold">خيارات الإجابة</label>
-            <span className="text-[10px] text-muted-foreground">(اختر الإجابة الصحيحة)</span>
-          </div>
-          
-          {questionType === "mcq" ? (
-            <div className="space-y-3">
-              {[0, 1, 2, 3].map((i) => (
-                <div 
-                  key={i}
-                  className={cn(
-                    "flex items-center gap-3 p-2 pr-4 rounded-xl bg-secondary border transition-all",
-                    selectedCorrect === i ? "border-primary/50 ring-1 ring-primary/50" : "border-transparent"
-                  )}
-                >
-                  <Input 
-                    value={options[i]}
-                    onChange={(e) => handleOptionChange(i, e.target.value)}
-                    placeholder={`الخيار ${i + 1}`}
-                    className="bg-transparent border-none h-8 p-0 focus-visible:ring-0 text-right"
-                  />
-                  <button 
-                    onClick={() => setSelectedCorrect(i)}
-                    className="shrink-0"
-                  >
-                    {selectedCorrect === i ? (
-                      <CheckCircle2 className="text-primary" size={24} />
-                    ) : (
-                      <Circle className="text-muted-foreground/30" size={24} />
-                    )}
-                  </button>
-                </div>
-              ))}
+        <TabsContent value="questions" className="space-y-8 mt-0">
+          {/* Create Section */}
+          <div className="space-y-4 bg-card/30 p-6 rounded-[2.5rem] border border-white/5">
+            <div className="flex items-center gap-2 text-primary mb-2">
+              <Plus size={20} />
+              <span className="text-lg font-black">{editingId ? "تعديل سؤال" : "إضافة سؤال جديد"}</span>
             </div>
-          ) : (
+
             <div className="grid grid-cols-2 gap-3">
-              {[0, 1].map((i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedCorrect(i)}
-                  className={cn(
-                    "flex flex-col items-center justify-center p-4 rounded-2xl border transition-all gap-2",
-                    selectedCorrect === i ? "bg-primary/10 border-primary text-primary" : "bg-secondary border-transparent text-muted-foreground"
-                  )}
-                >
-                  {i === 0 ? <CheckCircle2 size={24} /> : <Circle size={24} />}
-                  <span className="font-bold">{i === 0 ? "صح" : "خطأ"}</span>
-                </button>
-              ))}
+              <Select value={selectedLevel} onValueChange={setSelectedLevel}>
+                <SelectTrigger className="h-12 bg-secondary border-none rounded-2xl">
+                  <SelectValue placeholder="المرحلة الدراسية" />
+                </SelectTrigger>
+                <SelectContent>
+                  {levels.map(l => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={selectedTerm} onValueChange={setSelectedTerm}>
+                <SelectTrigger className="h-12 bg-secondary border-none rounded-2xl">
+                  <SelectValue placeholder="الفصل الدراسي" />
+                </SelectTrigger>
+                <SelectContent>
+                  {terms.map(t => <SelectItem key={t.id} value={t.id.toString()}>{t.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+                <SelectTrigger className="h-12 bg-secondary border-none rounded-2xl">
+                  <SelectValue placeholder="المادة" />
+                </SelectTrigger>
+                <SelectContent>
+                  {subjects.map(s => <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Input 
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="الموضوع (مثلاً: الجبر)"
+                className="h-12 bg-secondary border-none rounded-2xl text-right"
+              />
             </div>
-          )}
-        </div>
 
-        <Button 
-          onClick={handleAddQuestion}
-          disabled={submitting}
-          className="w-full h-14 rounded-2xl bg-primary text-lg font-bold shadow-lg shadow-primary/20 gap-2 mt-4"
-        >
-          {submitting ? <Loader2 className="animate-spin" /> : <Plus size={24} />}
-          إضافة السؤال
-        </Button>
-      </div>
-
-      {/* Saved Questions List */}
-      <div className="space-y-4 pt-4 border-t border-white/5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-secondary p-1 rounded">
-              <ListFilter size={16} />
+            <div className="bg-secondary/50 rounded-2xl p-1 flex">
+              <button
+                onClick={() => { setQuestionType("mcq"); setSelectedCorrect(null); }}
+                className={cn(
+                  "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
+                  questionType === "mcq" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
+                )}
+              >
+                اختيار من متعدد
+              </button>
+              <button
+                onClick={() => { setQuestionType("tf"); setSelectedCorrect(null); }}
+                className={cn(
+                  "flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2",
+                  questionType === "tf" ? "bg-primary text-white shadow-lg" : "text-muted-foreground"
+                )}
+              >
+                صح أو خطأ
+              </button>
             </div>
-            <h3 className="font-bold">الأسئلة المحفوظة</h3>
+
+            <div className="space-y-2">
+              <Textarea 
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="اكتب نص السؤال هنا..." 
+                className="min-h-[120px] bg-secondary border-none rounded-[1.5rem] p-5 resize-none text-lg leading-relaxed focus-visible:ring-1 focus-visible:ring-primary/50"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <label className="text-sm font-bold block mb-2">الإجابات</label>
+              {questionType === "mcq" ? (
+                <div className="grid gap-3">
+                  {options.map((opt, i) => (
+                    <div key={i} className={cn(
+                      "flex items-center gap-3 p-3 pr-5 rounded-2xl bg-secondary border-2 transition-all",
+                      selectedCorrect === i ? "border-primary bg-primary/5" : "border-transparent"
+                    )}>
+                      <Input 
+                        value={opt}
+                        onChange={(e) => {
+                          const newOpts = [...options];
+                          newOpts[i] = e.target.value;
+                          setOptions(newOpts);
+                        }}
+                        placeholder={`الخيار ${i + 1}`}
+                        className="bg-transparent border-none h-8 p-0 focus-visible:ring-0 text-right text-base font-bold"
+                      />
+                      <button onClick={() => setSelectedCorrect(i)} className="shrink-0">
+                        {selectedCorrect === i ? <CheckCircle2 className="text-primary" size={26} /> : <Circle className="text-muted-foreground/30" size={26} />}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4">
+                  {[0, 1].map((i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedCorrect(i)}
+                      className={cn(
+                        "flex flex-col items-center justify-center p-6 rounded-3xl border-2 transition-all gap-3",
+                        selectedCorrect === i ? "bg-primary/10 border-primary text-primary" : "bg-secondary border-transparent text-muted-foreground"
+                      )}
+                    >
+                      {i === 0 ? <CheckCircle2 size={32} /> : <Circle size={32} />}
+                      <span className="font-black text-xl">{i === 0 ? "صح" : "خطأ"}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              {editingId && (
+                <Button onClick={resetForm} variant="ghost" className="h-14 flex-1 rounded-2xl border-2 border-secondary font-bold">
+                  إلغاء
+                </Button>
+              )}
+              <Button 
+                onClick={handleAddQuestion}
+                disabled={submitting}
+                className="h-14 flex-[2] rounded-2xl bg-primary text-lg font-black shadow-xl shadow-primary/20 gap-3"
+              >
+                {submitting ? <Loader2 className="animate-spin" /> : (editingId ? <CheckCircle2 size={24} /> : <Plus size={24} />)}
+                {editingId ? "حفظ التعديلات" : "إضافة السؤال"}
+              </Button>
+            </div>
           </div>
-          <span className="text-xs text-muted-foreground">{questions.length} سؤال</span>
-        </div>
 
-        <div className="relative">
-          <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <Input 
-            value={searchQuery}
-            onChange={handleSearch}
-            placeholder="بحث في الأسئلة..." 
-            className="pr-12 bg-secondary border-none h-12 rounded-xl text-right" 
-          />
-        </div>
-
-        <div className="space-y-3">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-10 text-muted-foreground gap-2">
-              <Loader2 className="animate-spin" />
-              <span>جاري تحميل الأسئلة...</span>
+          {/* List Section */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-2">
+              <h3 className="text-xl font-black flex items-center gap-2">
+                <ListFilter size={20} className="text-primary" />
+                بنك الأسئلة
+              </h3>
+              <span className="bg-secondary px-4 py-1.5 rounded-full text-xs font-bold text-muted-foreground">
+                {questions.length} سؤال
+              </span>
             </div>
-          ) : questions.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground">لا توجد أسئلة مضافة بعد</div>
-          ) : (
-            questions.map((q) => (
-              <div key={q.id} className="bg-card border border-white/5 rounded-2xl p-4 space-y-4 hover:border-primary/20 transition-colors">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-2">
-                    <button 
-                      onClick={() => handleDelete(q.id)}
-                      className="text-muted-foreground hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                    <button 
-                      onClick={() => handleEdit(q)}
-                      className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <Edit2 size={18} />
-                    </button>
+
+            <div className="relative">
+              <Search className="absolute right-5 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+              <Input 
+                value={searchQuery}
+                onChange={handleSearch}
+                placeholder="ابحث عن سؤال، مادة، أو موضوع..." 
+                className="pr-14 bg-card border border-white/5 h-14 rounded-2xl text-right text-base shadow-inner" 
+              />
+            </div>
+
+            <div className="space-y-4">
+              {loading ? (
+                <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-4">
+                  <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+                  <span className="font-bold">جاري تحميل بنك الأسئلة...</span>
+                </div>
+              ) : questions.length === 0 ? (
+                <div className="bg-card/30 border-2 border-dashed border-white/5 rounded-[2.5rem] py-20 text-center space-y-4">
+                  <div className="w-20 h-20 bg-secondary/50 rounded-full flex items-center justify-center mx-auto">
+                    <BookOpen size={40} className="text-muted-foreground/30" />
                   </div>
-                  <div className="flex-1 text-right">
-                     <p className="text-sm font-medium leading-relaxed">{q.text}</p>
-                  </div>
-                  <div className={cn(
-                    "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
-                    q.status === 'error' ? "bg-red-500/10 text-red-500" : "bg-primary/10 text-primary"
-                  )}>
-                    {q.type === 'mcq' ? '؟' : <CheckCircle2 size={20} />}
+                  <div className="space-y-1">
+                    <p className="font-bold text-xl">لا توجد أسئلة بعد</p>
+                    <p className="text-muted-foreground">ابدأ بإضافة أول سؤال لبنك الأسئلة الخاص بك</p>
                   </div>
                 </div>
-                <div className="flex gap-2 justify-end">
-                  <span className="px-3 py-1 rounded-lg bg-secondary text-[10px] font-bold text-muted-foreground">{q.subject}</span>
-                  <span className="px-3 py-1 rounded-lg bg-secondary text-[10px] font-bold text-muted-foreground">
-                    {q.type === 'mcq' ? 'اختيار من متعدد' : 'صح أو خطأ'}
-                  </span>
-                  <span className="px-3 py-1 rounded-lg bg-primary/10 text-[10px] font-bold text-primary">
-                    {q.level === 'high' ? 'ثانوي' : 'متوسط'}
-                  </span>
-                </div>
+              ) : (
+                questions.map((q) => (
+                  <div key={q.id} className="bg-card border border-white/5 rounded-[2rem] p-5 space-y-5 hover:border-primary/30 transition-all group shadow-sm">
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="flex flex-col gap-3">
+                        <button onClick={() => handleDeleteQuestion(q.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm">
+                          <Trash2 size={18} />
+                        </button>
+                        <button onClick={() => handleEditQuestion(q)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
+                          <Edit2 size={18} />
+                        </button>
+                      </div>
+                      <div className="flex-1 text-right">
+                        <div className="flex items-center justify-end gap-2 mb-2">
+                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">
+                            {q.type === 'mcq' ? 'اختيار من متعدد' : 'صح/خطأ'}
+                           </span>
+                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-secondary text-muted-foreground">
+                            ID: #{q.id}
+                           </span>
+                        </div>
+                        <p className="text-lg font-bold leading-relaxed">{q.text}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-white/5">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-[10px] font-bold text-muted-foreground">
+                        <BookOpen size={12} className="text-primary" />
+                        {q.subjectName}
+                      </div>
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-[10px] font-bold text-muted-foreground">
+                        <GraduationCap size={12} className="text-purple-500" />
+                        {q.levelName}
+                      </div>
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-[10px] font-bold text-muted-foreground">
+                        <Calendar size={12} className="text-orange-500" />
+                        {q.termName}
+                      </div>
+                      {q.topic && (
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/5 text-[10px] font-bold text-primary">
+                          <Info size={12} />
+                          {q.topic}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="classifications" className="space-y-8 mt-0">
+          <div className="grid gap-6">
+            {/* Subjects Management */}
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
+              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
+                <BookOpen className="text-primary" />
+                إدارة المواد (المواد الدراسية)
+              </h3>
+              <div className="flex gap-2">
+                <Input 
+                  value={newItemName}
+                  onChange={(e) => setNewItemName(e.target.value)}
+                  placeholder="اسم المادة الجديدة..." 
+                  className="h-12 bg-secondary border-none rounded-xl text-right" 
+                />
+                <Button onClick={() => handleAddMetadata("subjects")} disabled={submitting} className="h-12 px-6 rounded-xl bg-primary font-bold">
+                  إضافة
+                </Button>
               </div>
-            ))
-          )}
-        </div>
-      </div>
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {subjects.map(s => (
+                  <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/50 group">
+                    <span className="font-bold">{s.name}</span>
+                    <span className="text-xl opacity-50">{s.icon || "📚"}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Levels Management */}
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
+              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
+                <GraduationCap className="text-purple-500" />
+                إدارة المراحل الدراسية
+              </h3>
+              <div className="flex gap-2">
+                <Input 
+                  value={newItemName}
+                  onChange={(e) => setNewItemName(e.target.value)}
+                  placeholder="اسم المرحلة (مثلاً: الصف الثاني)" 
+                  className="h-12 bg-secondary border-none rounded-xl text-right" 
+                />
+                <Button onClick={() => handleAddMetadata("academic-levels")} disabled={submitting} className="h-12 px-6 rounded-xl bg-purple-600 font-bold">
+                  إضافة
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {levels.map(l => (
+                  <div key={l.id} className="p-3 rounded-xl bg-secondary/50 font-bold">
+                    {l.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Terms Management */}
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-6 space-y-4">
+              <h3 className="text-xl font-black flex items-center gap-2 mb-4">
+                <Calendar className="text-orange-500" />
+                إدارة الفصول الدراسية
+              </h3>
+              <div className="flex gap-2">
+                <Input 
+                  value={newItemName}
+                  onChange={(e) => setNewItemName(e.target.value)}
+                  placeholder="اسم الفصل (مثلاً: الترم الصيفي)" 
+                  className="h-12 bg-secondary border-none rounded-xl text-right" 
+                />
+                <Button onClick={() => handleAddMetadata("terms")} disabled={submitting} className="h-12 px-6 rounded-xl bg-orange-600 font-bold">
+                  إضافة
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {terms.map(t => (
+                  <div key={t.id} className="p-3 rounded-xl bg-secondary/50 font-bold">
+                    {t.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="models" className="space-y-8 mt-0">
+          <div className="grid gap-6">
+            <div className="bg-card border border-white/5 rounded-[2.5rem] p-8 space-y-6 text-center">
+              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
+                <FileText size={40} />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-2xl font-black">تحميل قالب الأسئلة</h3>
+                <p className="text-muted-foreground leading-relaxed max-w-xs mx-auto">
+                  حمل ملف JSON الجاهز لتعبئة الأسئلة دفعة واحدة ثم رفعه للمنصة بسهولة.
+                </p>
+              </div>
+              <Button onClick={downloadTemplate} variant="outline" className="w-full h-16 rounded-2xl border-2 border-primary/20 hover:bg-primary/5 gap-3 text-lg font-black">
+                <Download size={24} />
+                تحميل القالب (JSON)
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4">
+                <div className="w-12 h-12 bg-green-500/10 rounded-2xl flex items-center justify-center text-green-500">
+                  <Upload size={24} />
+                </div>
+                <h4 className="font-bold">رفع أسئلة</h4>
+                <p className="text-[10px] text-muted-foreground">استيراد الأسئلة من ملف JSON</p>
+                <label className="block w-full">
+                  <input type="file" className="hidden" accept=".json" onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                      try {
+                        const json = JSON.parse(event.target?.result as string);
+                        if (!Array.isArray(json)) throw new Error("Invalid format");
+                        setSubmitting(true);
+                        let success = 0;
+                        for (const q of json) {
+                          const res = await fetch("/api/questions", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(q)
+                          });
+                          if (res.ok) success++;
+                        }
+                        toast.success(`تم استيراد ${success} سؤال`);
+                        fetchAllData();
+                      } catch (e) { toast.error("فشل الاستيراد"); }
+                      finally { setSubmitting(false); }
+                    };
+                    reader.readAsText(file);
+                  }} />
+                  <div className="w-full py-3 bg-secondary rounded-xl text-center text-xs font-black cursor-pointer hover:bg-secondary/80">
+                    اختر ملف
+                  </div>
+                </label>
+              </div>
+
+              <div className="bg-card border border-white/5 rounded-3xl p-6 space-y-4">
+                <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500">
+                  <Download size={24} />
+                </div>
+                <h4 className="font-bold">تصدير الكل</h4>
+                <p className="text-[10px] text-muted-foreground">حفظ نسخة احتياطية من بنك الأسئلة</p>
+                <Button onClick={() => {
+                  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+                  const downloadAnchorNode = document.createElement('a');
+                  downloadAnchorNode.setAttribute("href", dataStr);
+                  downloadAnchorNode.setAttribute("download", `questions_backup_${new Date().toISOString().split('T')[0]}.json`);
+                  document.body.appendChild(downloadAnchorNode);
+                  downloadAnchorNode.click();
+                  downloadAnchorNode.remove();
+                }} variant="secondary" className="w-full py-3 h-auto bg-secondary rounded-xl text-xs font-black">
+                  تصدير الآن
+                </Button>
+              </div>
+            </div>
+
+            <div className="bg-secondary/30 rounded-[2rem] p-6 flex gap-4 items-start border border-white/5">
+              <div className="p-2 bg-primary/20 rounded-lg text-primary">
+                <Settings2 size={20} />
+              </div>
+              <div className="space-y-1">
+                <p className="font-bold text-sm">إعدادات متقدمة</p>
+                <p className="text-[10px] text-muted-foreground">يمكنك قريباً ربط الأسئلة بملفات Excel و Google Sheets مباشرة.</p>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
