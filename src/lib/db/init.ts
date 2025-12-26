@@ -6,18 +6,44 @@ const client = createClient({
 
 async function init() {
   // Drop tables to re-initialize with new schema
+  await client.execute(`DROP TABLE IF EXISTS questions;`);
+  await client.execute(`DROP TABLE IF EXISTS subjects;`);
+  await client.execute(`DROP TABLE IF EXISTS academic_levels;`);
+  await client.execute(`DROP TABLE IF EXISTS terms;`);
   await client.execute(`DROP TABLE IF EXISTS user_profile;`);
   await client.execute(`DROP TABLE IF EXISTS app_settings;`);
   await client.execute(`DROP TABLE IF EXISTS quiz_attempts;`);
 
   await client.execute(`
+    CREATE TABLE IF NOT EXISTS subjects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      icon TEXT
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS academic_levels (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS terms (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+    );
+  `);
+
+  await client.execute(`
     CREATE TABLE IF NOT EXISTS questions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       text TEXT NOT NULL,
-      subject TEXT NOT NULL,
+      subject_id INTEGER REFERENCES subjects(id),
+      level_id INTEGER REFERENCES academic_levels(id),
+      term_id INTEGER REFERENCES terms(id),
       type TEXT NOT NULL,
-      level TEXT NOT NULL,
-      term TEXT NOT NULL,
       topic TEXT NOT NULL,
       options TEXT,
       correct_answer TEXT NOT NULL,
@@ -26,21 +52,20 @@ async function init() {
     );
   `);
 
-    await client.execute(`
-      CREATE TABLE IF NOT EXISTS user_profile (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT NOT NULL DEFAULT 'سارة',
-        points INTEGER NOT NULL DEFAULT 0,
-        coins INTEGER NOT NULL DEFAULT 100,
-        gems INTEGER NOT NULL DEFAULT 10,
-        streak INTEGER NOT NULL DEFAULT 0,
-        avatar TEXT DEFAULT 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
-        level INTEGER NOT NULL DEFAULT 1,
-        exp INTEGER NOT NULL DEFAULT 0,
-        last_active INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
-      );
-    `);
-
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS user_profile (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL DEFAULT 'سارة',
+      points INTEGER NOT NULL DEFAULT 0,
+      coins INTEGER NOT NULL DEFAULT 100,
+      gems INTEGER NOT NULL DEFAULT 10,
+      streak INTEGER NOT NULL DEFAULT 0,
+      avatar TEXT DEFAULT 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
+      level INTEGER NOT NULL DEFAULT 1,
+      exp INTEGER NOT NULL DEFAULT 0,
+      last_active INTEGER DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
+    );
+  `);
 
   await client.execute(`
     CREATE TABLE IF NOT EXISTS app_settings (
@@ -71,35 +96,30 @@ async function init() {
     );
   `);
 
-  // Initialize default user and settings if they don't exist
-  const userCount = await client.execute("SELECT COUNT(*) as count FROM user_profile");
-    if (Number(userCount.rows[0].count) === 0) {
-      await client.execute(`
-        INSERT INTO user_profile (username, points, coins, gems, streak, level, exp) 
-        VALUES ('سارة', 12400, 1500, 50, 12, 5, 2500)
-      `);
-    }
+  // Insert default data
+  await client.execute(`INSERT INTO subjects (name, icon) VALUES ('الرياضيات', '📐'), ('العلوم', '🧪'), ('اللغة العربية', '📚'), ('الجغرافيا', '🌍');`);
+  await client.execute(`INSERT INTO academic_levels (name) VALUES ('الصف الأول الثانوي'), ('الصف الثاني الثانوي'), ('الصف الثالث الثانوي');`);
+  await client.execute(`INSERT INTO terms (name) VALUES ('الفصل الأول'), ('الفصل الثاني');`);
 
-  const settingsCount = await client.execute("SELECT COUNT(*) as count FROM app_settings");
-  if (Number(settingsCount.rows[0].count) === 0) {
-    await client.execute(`
-      INSERT INTO app_settings (theme, difficulty, question_time, volume, auto_advance, hints_enabled, music_enabled, effects_enabled, notifications_enabled) 
-      VALUES ('default', 'medium', 30, 80, 1, 1, 0, 1, 1)
-    `);
-  }
+  // Initialize default user and settings
+  await client.execute(`
+    INSERT INTO user_profile (username, points, coins, gems, streak, level, exp) 
+    VALUES ('سارة', 12400, 1500, 50, 12, 5, 2500)
+  `);
 
-  // Add dummy quiz attempts if empty
-  const quizCount = await client.execute("SELECT COUNT(*) as count FROM quiz_attempts");
-  if (Number(quizCount.rows[0].count) === 0) {
-    await client.execute(`
-      INSERT INTO quiz_attempts (subject, score, total_questions, points_earned, type, icon) 
-      VALUES 
-      ('الأحياء', 95, 10, 150, 'win', '🧬'),
-      ('أساسيات الهندسة', 40, 5, 20, 'loss', '📐')
-    `);
-  }
+  await client.execute(`
+    INSERT INTO app_settings (theme, difficulty, question_time, volume, auto_advance, hints_enabled, music_enabled, effects_enabled, notifications_enabled) 
+    VALUES ('default', 'medium', 30, 80, 1, 1, 0, 1, 1)
+  `);
 
-  console.log("Database initialized");
+  await client.execute(`
+    INSERT INTO quiz_attempts (subject, score, total_questions, points_earned, type, icon) 
+    VALUES 
+    ('الأحياء', 95, 10, 150, 'win', '🧬'),
+    ('أساسيات الهندسة', 40, 5, 20, 'loss', '📐')
+  `);
+
+  console.log("Database initialized with metadata tables");
 }
 
 init().catch(console.error);
