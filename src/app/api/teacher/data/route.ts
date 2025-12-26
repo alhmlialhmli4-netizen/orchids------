@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { questions, subjects, academicLevels, terms } from "@/lib/db/schema";
+import { questions, subjects, academicLevels, terms, units, topics } from "@/lib/db/schema";
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 
@@ -7,13 +7,14 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [qData, sData, lData, tData] = await Promise.all([
+    const [qData, sData, lData, tData, uData, topData] = await Promise.all([
       db
         .select({
           id: questions.id,
           text: questions.text,
           type: questions.type,
           topic: questions.topic,
+          unit: questions.unit,
           options: questions.options,
           correctAnswer: questions.correctAnswer,
           status: questions.status,
@@ -31,10 +32,12 @@ export async function GET() {
         .leftJoin(academicLevels, eq(questions.levelId, academicLevels.id))
         .leftJoin(terms, eq(questions.termId, terms.id))
         .orderBy(desc(questions.createdAt))
-        .limit(100), // Limit to improve speed
+        .limit(100),
       db.select().from(subjects),
       db.select().from(academicLevels),
       db.select().from(terms),
+      db.select().from(units),
+      db.select().from(topics),
     ]);
 
     return NextResponse.json({
@@ -42,6 +45,8 @@ export async function GET() {
       subjects: sData,
       levels: lData,
       terms: tData,
+      units: uData,
+      topics: topData,
     });
   } catch (error) {
     console.error("Failed to fetch teacher data:", error);
